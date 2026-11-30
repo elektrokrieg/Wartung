@@ -1196,14 +1196,16 @@ document.getElementById('auftraegeModal').addEventListener('click',function(e){i
 
 function renderPlan(){
   var year=state.year,qi=state.quarter;
-  // Filter: customers with something due (this quarter OR rollover)
-  var list=KUNDEN.filter(function(k){return Object.keys(getDueGW(k,year,qi)).length>0;});
+  // Filter: customers with something due (this quarter OR rollover) OR with open Aufträge
+  var list=KUNDEN.filter(function(k){
+    return Object.keys(getDueGW(k,year,qi)).length>0||(k.auftraege&&k.auftraege.length>0);
+  });
   if(state.filterOpen){
     list=list.filter(function(k){
       var due=getDueGW(k,year,qi);
-      return Object.keys(due).some(function(gw){
-        return !getGWStatus(k.id,year,due[gw].srcQ,gw).done;
-      });
+      var hasOpenGW=Object.keys(due).some(function(gw){return !getGWStatus(k.id,year,due[gw].srcQ,gw).done;});
+      var auftragOnly=Object.keys(due).length===0&&(k.auftraege&&k.auftraege.length>0);
+      return hasOpenGW||auftragOnly;
     });
   }
 
@@ -1250,7 +1252,8 @@ function renderPlan(){
     html+='<div class="ort-group"><div class="ort-label">'+escHtml(ort)+'</div>';
     byOrt[ort].forEach(function(k){
       var due=getDueGW(k,year,qi);
-      var allDone=Object.keys(due).every(function(gw){return getGWStatus(k.id,year,due[gw].srcQ,gw).done;});
+      var auftragOnly=Object.keys(due).length===0&&(k.auftraege&&k.auftraege.length>0);
+      var allDone=!auftragOnly&&Object.keys(due).length>0&&Object.keys(due).every(function(gw){return getGWStatus(k.id,year,due[gw].srcQ,gw).done;});
       var nameDisplay=escHtml(k.objekt)+(k.zusatz?'<span class="kunde-zusatz"> – '+escHtml(k.zusatz)+'</span>':'');
       var wp=getVorgemerkt(k.id,String(year),qi);
       // Also check per-gewerk kollege (pick first one found)
