@@ -59,6 +59,10 @@ a{color:inherit;text-decoration:none;}
 .q-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);
   padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;transition:.15s;}
 .q-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.q-nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1.2rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;transition:.15s;line-height:1;padding:0;}
+.q-nav-btn:hover{border-color:var(--accent);color:var(--accent);}
 .filter-toggle{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);
   margin-left:auto;cursor:pointer;}
 .filter-toggle input{cursor:pointer;width:15px;height:15px;}
@@ -356,10 +360,12 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
   <div class="plan-controls">
     <select class="year-sel" id="yearSel"></select>
     <div class="q-tabs">
+      <button class="q-nav-btn" id="qPrev" title="Vorheriges Quartal">&#8249;</button>
       <button class="q-btn" data-q="0">Q1</button>
       <button class="q-btn" data-q="1">Q2</button>
       <button class="q-btn" data-q="2">Q3</button>
       <button class="q-btn" data-q="3">Q4</button>
+      <button class="q-nav-btn" id="qNext" title="Nächstes Quartal">&#8250;</button>
     </div>
     <label class="filter-toggle">
       <input type="checkbox" id="filterOpen"> Nur offene
@@ -1805,6 +1811,25 @@ document.querySelectorAll('.tab-btn').forEach(function(btn){
   sel.addEventListener('change',function(){state.year=parseInt(this.value,10);renderAll();});
 })();
 
+function setQuarter(qi,yr){
+  if(yr!==undefined){
+    state.year=yr;
+    document.getElementById('yearSel').value=yr;
+  }
+  state.quarter=qi;
+  document.querySelectorAll('.q-btn').forEach(function(b){
+    b.classList.toggle('active',parseInt(b.dataset.q,10)===qi);
+  });
+  renderAll();
+}
+document.getElementById('qPrev').addEventListener('click',function(){
+  var q=state.quarter,yr=state.year;
+  if(q===0){setQuarter(3,yr-1);}else{setQuarter(q-1);}
+});
+document.getElementById('qNext').addEventListener('click',function(){
+  var q=state.quarter,yr=state.year;
+  if(q===3){setQuarter(0,yr+1);}else{setQuarter(q+1);}
+});
 document.querySelectorAll('.q-btn').forEach(function(btn){
   if(parseInt(btn.dataset.q,10)===state.quarter)btn.classList.add('active');
   btn.addEventListener('click',function(){
