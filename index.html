@@ -860,7 +860,11 @@ function autoFillNextFaelligkeit(slug,gw,year,qi,month){
   var nextMonth=isQ?(((month-1)+3)%12)+1:month;
   saveFaelligkeit(slug,gw,nextOcc.year,nextOcc.qi,nextMonth);
 }
+// Schreib-Queue für faelligkeit.json: verhindert Race-Conditions bei
+// schnell aufeinanderfolgenden Einträgen (immer den aktuellen Gesamtstand schreiben)
+var _faellSaving=false,_faellPending=false;
 function saveFaelligkeit(slug,gw,year,qi,month){
+  // Sofort in Memory + localStorage aktualisieren
   if(!FAELLIGKEIT[slug])FAELLIGKEIT[slug]={};
   if(!FAELLIGKEIT[slug][gw])FAELLIGKEIT[slug][gw]={};
   if(!FAELLIGKEIT[slug][gw][String(year)])FAELLIGKEIT[slug][gw][String(year)]={};
@@ -871,19 +875,23 @@ function saveFaelligkeit(slug,gw,year,qi,month){
   }
   localStorage.setItem(FAELL_CACHE_KEY,JSON.stringify(FAELLIGKEIT));
   if(!ghIsConfigured())return Promise.resolve();
+  return _flushFaelligkeit();
+}
+function _flushFaelligkeit(){
+  if(_faellSaving){_faellPending=true;return Promise.resolve();}
+  _faellSaving=true;_faellPending=false;
   var path='wartung/faelligkeit.json';
   return ghGetFile(path).then(function(res){
     var sha=res?res.sha:null;
-    var data=res&&res.payload?res.payload:{};
-    if(!data[slug])data[slug]={};
-    if(!data[slug][gw])data[slug][gw]={};
-    if(!data[slug][gw][String(year)])data[slug][gw][String(year)]={};
-    if(month===null||month===undefined){delete data[slug][gw][String(year)][String(qi)];}
-    else{data[slug][gw][String(year)][String(qi)]=month;}
-    FAELLIGKEIT=data;
-    localStorage.setItem(FAELL_CACHE_KEY,JSON.stringify(FAELLIGKEIT));
-    return ghPutFile(path,FAELLIGKEIT,'Fälligkeit – '+slug+'/'+gw,sha);
-  }).catch(function(){queueFile('faelligkeit');});
+    // Immer den aktuellen In-Memory-Stand schreiben (enthält alle pending Änderungen)
+    return ghPutFile(path,FAELLIGKEIT,'Fälligkeit (Batch)',sha);
+  }).then(function(){
+    _faellSaving=false;
+    if(_faellPending)return _flushFaelligkeit();
+  }).catch(function(){
+    _faellSaving=false;
+    queueFile('faelligkeit');
+  });
 }
 
 // ── Fälligkeitsmonat-Popup ────────────────────────────────────
