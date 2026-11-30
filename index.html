@@ -1415,6 +1415,17 @@ function openKundeModal(id){
   document.getElementById('keTel').value=k?k.telefon||'':'';
   document.getElementById('keEmail').value=k?k.email||'':'';
   document.getElementById('gewerkEditGrid').innerHTML=buildGewerkGrid(k?k.gewerke:{},k?k.quartalswartungen:{});
+  // Auto-Q: wenn alle Q1-Q4 gesetzt → Q automatisch anhaken
+  document.getElementById('gewerkEditGrid').querySelectorAll('input[type=checkbox][data-qi]').forEach(function(cb){
+    cb.addEventListener('change',function(){
+      var gw=cb.dataset.gw;
+      var qCbs=Array.from(document.getElementById('gewerkEditGrid').querySelectorAll('input[type=checkbox][data-qi][data-gw="'+gw+'"]'));
+      var allChecked=qCbs.every(function(c){return c.checked;});
+      var anyChecked=qCbs.some(function(c){return c.checked;});
+      var qBadge=document.getElementById('gewerkEditGrid').querySelector('input[type=checkbox][data-quartal][data-gw="'+gw+'"]');
+      if(qBadge){qBadge.checked=allChecked;}
+    });
+  });
   buildAuftraegeEditList(k?k.auftraege||[]:[]);
   document.getElementById('kundeModal').hidden=false;
 }
