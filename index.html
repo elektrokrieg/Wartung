@@ -1049,16 +1049,20 @@ function renderPlan(){
   });
 
   // ── Fortschrittsübersicht ─────────────────────────────────
-  var totalGW=0,doneGW=0;
+  var totalGW=0,doneGW=0,totalQGW=0,doneQGW=0;
   var allList=KUNDEN.filter(function(k){return Object.keys(getDueGW(k,year,qi)).length>0;});
   allList.forEach(function(k){
     var due=getDueGW(k,year,qi);
+    var qw=k.quartalswartungen||{};
     Object.keys(due).forEach(function(gw){
       totalGW++;
-      if(getGWStatus(k.id,year,due[gw].srcQ,gw).done)doneGW++;
+      var done=getGWStatus(k.id,year,due[gw].srcQ,gw).done;
+      if(done)doneGW++;
+      if(qw[gw]){totalQGW++;if(done)doneQGW++;}
     });
   });
   var pct=totalGW?Math.round(doneGW/totalGW*100):0;
+  var pctQ=totalQGW?Math.round(doneQGW/totalQGW*100):0;
   var html='<div class="quartal-progress">'
     +'<div class="qp-row-label">Alle Wartungen</div>'
     +'<div class="qp-bar-wrap"><div class="qp-bar" style="width:'+pct+'%"></div></div>'
