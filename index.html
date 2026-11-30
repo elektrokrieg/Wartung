@@ -844,6 +844,22 @@ function loadFaelligkeit(){
 function getFaelligkeit(slug,gw,year,qi){
   return(((FAELLIGKEIT[slug]||{})[gw]||{})[String(year)]||{})[String(qi)];
 }
+// Trägt den nächsten Fälligkeitsmonat automatisch ein:
+// Quartalswartung → eingetragener Monat + 3; Jahreswartung → gleicher Monat
+function autoFillNextFaelligkeit(slug,gw,year,qi,month){
+  var dk=KUNDEN.find(function(x){return x.id===slug;});
+  if(!dk||!dk.gewerke||!dk.gewerke[gw])return;
+  var isQ=!!(dk.quartalswartungen&&dk.quartalswartungen[gw]);
+  var nextOcc=null;
+  for(var off=1;off<=4;off++){
+    var nqi=(qi+off)%4,nyr=year+Math.floor((qi+off)/4);
+    if(dk.gewerke[gw][nqi]){nextOcc={year:nyr,qi:nqi};break;}
+  }
+  if(!nextOcc)return;
+  if(getFaelligkeit(slug,gw,nextOcc.year,nextOcc.qi))return; // bereits gesetzt → nicht überschreiben
+  var nextMonth=isQ?(((month-1)+3)%12)+1:month;
+  saveFaelligkeit(slug,gw,nextOcc.year,nextOcc.qi,nextMonth);
+}
 function saveFaelligkeit(slug,gw,year,qi,month){
   if(!FAELLIGKEIT[slug])FAELLIGKEIT[slug]={};
   if(!FAELLIGKEIT[slug][gw])FAELLIGKEIT[slug][gw]={};
@@ -907,6 +923,7 @@ function openFaelligkeitPopup(slug,gw,year,qi){
     btn.addEventListener('click',function(){
       var m=parseInt(btn.dataset.m);
       saveFaelligkeit(slug,gw,year,qi,m);
+      autoFillNextFaelligkeit(slug,gw,year,qi,m);
       renderAll();close();
       toast('📅 Fälligkeit: '+MONTH_SHORT[m-1],'ok');
     });
@@ -1717,22 +1734,7 @@ document.getElementById('markDoneBtn').addEventListener('click',function(){
   localStorage.setItem(ST_KEY,JSON.stringify(state.status));
   schedulePush(m.slug);
   // Auto-fill Fälligkeit for next scheduled occurrence
-  (function(){
-    var dk=KUNDEN.find(function(x){return x.id===m.slug;});
-    if(!dk||!dk.gewerke[m.gw])return;
-    var interval=dk.gewerke[m.gw].filter(Boolean).length; // 1,2,4
-    var intervalMonths=interval===4?3:interval===2?6:12;
-    var nextOcc=null;
-    for(var off=1;off<=4;off++){
-      var nqi=(m.qi+off)%4,nyr=m.year+Math.floor((m.qi+off)/4);
-      if(dk.gewerke[m.gw][nqi]){nextOcc={year:nyr,qi:nqi};break;}
-    }
-    if(nextOcc&&!getFaelligkeit(m.slug,m.gw,nextOcc.year,nextOcc.qi)){
-      var doneMonth=new Date().getMonth()+1;
-      var nextMonth=((doneMonth-1+intervalMonths)%12)+1;
-      saveFaelligkeit(m.slug,m.gw,nextOcc.year,nextOcc.qi,nextMonth);
-    }
-  })();
+  autoFillNextFaelligkeit(m.slug,m.gw,m.year,m.qi,new Date().getMonth()+1);
   document.getElementById('doneBanner').hidden=false;
   document.getElementById('markDoneBtn').hidden=true;
   document.getElementById('markUndoneBtn').hidden=false;
