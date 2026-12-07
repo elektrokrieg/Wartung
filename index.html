@@ -356,8 +356,25 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
 <div class="app-header">
   <h1>Wartungsübersicht</h1>
   <span id="syncStatus" class="off">Nicht verbunden</span>
+  <button class="icon-btn" id="backupBtn" title="Backup herunterladen">💾</button>
+  <button class="icon-btn" id="restoreBtn" title="Backup wiederherstellen">📂</button>
+  <input type="file" id="restoreFile" accept=".json" style="display:none">
   <button class="icon-btn" id="refreshBtn" title="Aktualisieren">↻</button>
   <button class="icon-btn" id="settingsBtn" title="Einstellungen">⚙</button>
+</div>
+
+<!-- Bestätigungs-Dialog -->
+<div class="modal-bg" id="confirmModal" hidden>
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header"><span id="confirmTitle">Löschen?</span></div>
+    <div class="modal-body">
+      <p id="confirmMsg" style="margin:0 0 20px;line-height:1.5;"></p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-secondary" id="confirmCancel">Abbrechen</button>
+        <button class="btn-danger" id="confirmOk">Löschen</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="tab-bar">
@@ -842,6 +859,80 @@ function pullAndMerge(slug){
 }
 
 // ── HELPERS ───────────────────────────────────────────────────
+// ── BESTÄTIGUNGS-DIALOG ───────────────────────────────────────
+function confirmDialog(title,msg,okLabel){
+  return new Promise(function(resolve){
+    document.getElementById('confirmTitle').textContent=title;
+    document.getElementById('confirmMsg').textContent=msg;
+    document.getElementById('confirmOk').textContent=okLabel||'Löschen';
+    var modal=document.getElementById('confirmModal');
+    modal.hidden=false;
+    function cleanup(){modal.hidden=true;ok.removeEventListener('click',onOk);cancel.removeEventListener('click',onCancel);modal.removeEventListener('click',onBg);}
+    var ok=document.getElementById('confirmOk');
+    var cancel=document.getElementById('confirmCancel');
+    function onOk(){cleanup();resolve(true);}
+    function onCancel(){cleanup();resolve(false);}
+    function onBg(e){if(e.target===modal){cleanup();resolve(false);}}
+    ok.addEventListener('click',onOk);
+    cancel.addEventListener('click',onCancel);
+    modal.addEventListener('click',onBg);
+  });
+}
+
+// ── BACKUP / RESTORE ──────────────────────────────────────────
+document.getElementById('backupBtn').addEventListener('click',function(){
+  var data={
+    version:1,
+    date:new Date().toISOString(),
+    kunden:KUNDEN,
+    faelligkeit:FAELLIGKEIT,
+    anlagen:ANLAGEN,
+    vorgemerkt:VORGEMERKT
+  };
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var d=new Date();
+  var ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  a.href=url;a.download='wartung-backup-'+ds+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+  toast('💾 Backup heruntergeladen','ok');
+});
+document.getElementById('restoreBtn').addEventListener('click',function(){
+  document.getElementById('restoreFile').value='';
+  document.getElementById('restoreFile').click();
+});
+document.getElementById('restoreFile').addEventListener('change',function(){
+  var file=this.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var data;
+    try{data=JSON.parse(e.target.result);}catch(err){toast('⚠ Datei ungültig','err');return;}
+    if(!data||!Array.isArray(data.kunden)){toast('⚠ Kein gültiges Backup','err');return;}
+    confirmDialog(
+      'Backup wiederherstellen',
+      'Alle aktuellen Daten werden durch das Backup vom '+
+      (data.date?new Date(data.date).toLocaleDateString('de-DE'):'unbekannt')+' ersetzt. Fortfahren?',
+      'Wiederherstellen'
+    ).then(function(ok){
+      if(!ok)return;
+      KUNDEN=data.kunden;
+      if(data.faelligkeit)FAELLIGKEIT=data.faelligkeit;
+      if(data.anlagen)ANLAGEN=data.anlagen;
+      if(data.vorgemerkt)VORGEMERKT=data.vorgemerkt;
+      localStorage.setItem(KUNDEN_KEY,JSON.stringify(KUNDEN));
+      localStorage.setItem(FAELL_CACHE_KEY,JSON.stringify(FAELLIGKEIT));
+      localStorage.setItem(ANLAGEN_CACHE_KEY,JSON.stringify(ANLAGEN));
+      localStorage.setItem(VGM_CACHE_KEY,JSON.stringify(VORGEMERKT));
+      renderAll();
+      toast('✓ Backup wiederhergestellt','ok');
+    });
+  };
+  reader.readAsText(file);
+});
+
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1570,11 +1661,18 @@ function readGewerkFromModal(){
   return {gewerke:gewerke,quartalswartungen:quartalswartungen};
 }
 function deleteKunde(id){
-  if(!confirm('Kunde wirklich löschen?\nAlle gespeicherten Wartungsdaten für diesen Kunden bleiben in der App gespeichert, können aber nicht mehr angezeigt werden.'))return;
-  KUNDEN=KUNDEN.filter(function(k){return k.id!==id;});
-  persistKunden();
-  renderStamm();
-  toast('Kunde gelöscht.');
+  var k=KUNDEN.find(function(x){return x.id===id;});
+  var name=k?(k.ort+' – '+k.objekt+(k.zusatz?' '+k.zusatz:'')):'Kunde';
+  confirmDialog(
+    'Kunde löschen',
+    '„'+name+'" wirklich löschen? Alle gespeicherten Wartungsdaten für diesen Kunden bleiben in der App erhalten, können aber nicht mehr angezeigt werden.'
+  ).then(function(ok){
+    if(!ok)return;
+    KUNDEN=KUNDEN.filter(function(x){return x.id!==id;});
+    persistKunden();
+    renderStamm();
+    toast('Kunde gelöscht.');
+  });
 }
 document.getElementById('addKundeBtn').addEventListener('click',function(){openKundeModal(null);});
 document.getElementById('kundeModalClose').addEventListener('click',function(){document.getElementById('kundeModal').hidden=true;});
