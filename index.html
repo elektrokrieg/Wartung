@@ -63,6 +63,14 @@ a{color:inherit;text-decoration:none;}
   width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1.2rem;font-weight:700;
   display:flex;align-items:center;justify-content:center;transition:.15s;line-height:1;padding:0;}
 .q-nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.batch-toggle-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+  padding:5px 10px;border-radius:8px;cursor:pointer;font-size:.8rem;transition:.15s;}
+.batch-toggle-btn.active{background:#fff3cd;border-color:#f0a500;color:#8a6000;}
+@media(prefers-color-scheme:dark){.batch-toggle-btn.active{background:#3a2e00;border-color:#c88000;color:#ffd060;}}
+.batch-upload-btn{background:var(--ok);border:none;color:#fff;padding:5px 12px;border-radius:8px;
+  cursor:pointer;font-size:.8rem;font-weight:600;transition:.15s;animation:batchPulse 1.5s infinite;}
+.batch-upload-btn:hover{filter:brightness(1.15);}
+@keyframes batchPulse{0%,100%{opacity:1;}50%{opacity:.75;}}
 .filter-toggle{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);
   margin-left:auto;cursor:pointer;}
 .filter-toggle input{cursor:pointer;width:15px;height:15px;}
@@ -370,6 +378,8 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
     <label class="filter-toggle">
       <input type="checkbox" id="filterOpen"> Nur offene
     </label>
+    <button class="batch-toggle-btn" id="batchToggleBtn" title="Manueller Upload: Änderungen erst beim Klick auf Hochladen speichern">⏸ Manuell</button>
+    <button class="batch-upload-btn" id="batchUploadBtn" title="Alle lokalen Änderungen jetzt hochladen" hidden>☁ <span id="batchCount">0</span> hochladen</button>
   </div>
   <div class="main">
     <div id="kundenListe"></div>
@@ -636,18 +646,19 @@ var _kundenSaving=false,_kundenPending=false;
 function persistKunden(){
   localStorage.setItem(KUNDEN_KEY,JSON.stringify(KUNDEN));
   if(!ghIsConfigured())return;
+  if(batchMode){_batchTrack();return;}
   _flushKunden();
 }
 function _flushKunden(){
-  if(_kundenSaving){_kundenPending=true;return;}
+  if(_kundenSaving){_kundenPending=true;return Promise.resolve();}
   _kundenSaving=true;_kundenPending=false;
   var path='wartung/stammdaten.json';
-  ghGetFile(path).then(function(res){
+  return ghGetFile(path).then(function(res){
     var sha=res?res.sha:null;
     return ghPutFile(path,KUNDEN,'Stammdaten',sha);
   }).then(function(){
     _kundenSaving=false;
-    if(_kundenPending)_flushKunden();
+    if(_kundenPending)return _flushKunden();
   }).catch(function(){
     _kundenSaving=false;
     queueFile('kunden');
@@ -896,6 +907,37 @@ function autoFillNextFaelligkeit(slug,gw,year,qi,month){
 }
 // Schreib-Queue für faelligkeit.json: verhindert Race-Conditions bei
 // schnell aufeinanderfolgenden Einträgen (immer den aktuellen Gesamtstand schreiben)
+// ── MANUELLER UPLOAD-MODUS ────────────────────────────────────
+var BATCH_MODE_KEY='wart_batch_mode_v1';
+var batchMode=localStorage.getItem(BATCH_MODE_KEY)==='1';
+var _batchPendingCount=0;
+function _updateBatchUI(){
+  var btn=document.getElementById('batchToggleBtn');
+  var upBtn=document.getElementById('batchUploadBtn');
+  var cnt=document.getElementById('batchCount');
+  if(btn){btn.classList.toggle('active',batchMode);}
+  if(upBtn){upBtn.hidden=!batchMode||_batchPendingCount===0;}
+  if(cnt){cnt.textContent=_batchPendingCount;}
+}
+function _batchTrack(){
+  _batchPendingCount++;
+  _updateBatchUI();
+}
+function flushBatch(){
+  if(!ghIsConfigured())return;
+  setSyncStatus('busy','Lade hoch …');
+  _flushFaelligkeit().then(function(){
+    return _flushKunden();
+  }).then(function(){
+    _batchPendingCount=0;
+    _updateBatchUI();
+    setSyncStatus('ok','Synchron');
+    toast('✓ Alle Änderungen hochgeladen','ok');
+  }).catch(function(){
+    setSyncStatus('err','Upload fehlgeschlagen');
+  });
+}
+
 var _faellSaving=false,_faellPending=false;
 function saveFaelligkeit(slug,gw,year,qi,month){
   // Sofort in Memory + localStorage aktualisieren
@@ -909,6 +951,7 @@ function saveFaelligkeit(slug,gw,year,qi,month){
   }
   localStorage.setItem(FAELL_CACHE_KEY,JSON.stringify(FAELLIGKEIT));
   if(!ghIsConfigured())return Promise.resolve();
+  if(batchMode){_batchTrack();return Promise.resolve();}
   return _flushFaelligkeit();
 }
 function _flushFaelligkeit(){
@@ -1871,6 +1914,22 @@ document.querySelectorAll('.q-btn').forEach(function(btn){
 document.getElementById('filterOpen').addEventListener('change',function(){
   state.filterOpen=this.checked;renderAll();
 });
+document.getElementById('batchToggleBtn').addEventListener('click',function(){
+  batchMode=!batchMode;
+  localStorage.setItem(BATCH_MODE_KEY,batchMode?'1':'0');
+  if(!batchMode&&_batchPendingCount>0){
+    // Modus ausschalten → sofort hochladen
+    flushBatch();
+  }else{
+    _updateBatchUI();
+    toast(batchMode?'⏸ Manueller Upload aktiv – Änderungen werden lokal gespeichert':'▶ Automatischer Upload aktiv','ok');
+  }
+});
+document.getElementById('batchUploadBtn').addEventListener('click',function(){
+  flushBatch();
+});
+// Batch-UI beim Start initialisieren
+_updateBatchUI();
 
 // ── STAMM SEARCH ──────────────────────────────────────────────
 document.getElementById('stammSearch').addEventListener('input',function(){renderStamm();});
