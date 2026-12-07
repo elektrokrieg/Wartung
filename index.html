@@ -443,9 +443,21 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
     <div class="modal-footer">
       <button class="btn-vormerk" id="vormerkBtn">📌 Ich mache das</button>
       <button class="btn-anl-protokoll" id="bmaProtokollBtn" hidden style="flex:0 0 auto;padding:10px 14px;font-size:.82rem;">📄 Protokoll</button>
+      <button class="btn-secondary" id="letztesProt" style="flex:0 0 auto;padding:10px 14px;font-size:.82rem;">🕐 Letztes Protokoll</button>
       <button class="btn-primary" id="markDoneBtn">Als erledigt markieren</button>
       <button class="btn-danger" id="markUndoneBtn" hidden>Zurücksetzen</button>
     </div>
+  </div>
+</div>
+
+<!-- Letztes Protokoll Modal -->
+<div class="modal-bg" id="letztesProtModal" hidden>
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h2 id="letztesProtTitle" style="font-size:1rem;">Letztes Protokoll</h2>
+      <button class="modal-close" id="letztesProtClose">×</button>
+    </div>
+    <div class="modal-body" id="letztesProtBody" style="max-height:70vh;overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -2882,6 +2894,108 @@ function parseCsvRows(text){
   }
   return result;
 }
+
+// ── LETZTES PROTOKOLL ─────────────────────────────────────────
+function findLastProtokoll(slug,gw,currentYear,currentQi){
+  // Suche rückwärts: aktuelles Quartal ausschließen, bis 3 Jahre zurück
+  var found=null;
+  outer: for(var yr=currentYear;yr>=currentYear-3;yr--){
+    var maxQ=(yr===currentYear)?currentQi-1:3;
+    for(var qi=maxQ;qi>=0;qi--){
+      var st=getGWStatus(slug,yr,qi,gw);
+      var hasMess=st.messungen&&Object.keys(st.messungen).some(function(k){return st.messungen[k]!==undefined&&st.messungen[k]!=='';});
+      var hasChecked=st.checked&&Object.keys(st.checked).some(function(k){return st.checked[k];});
+      var hasItems=st.items&&st.items.some(Boolean);
+      var hasTf=st.textfelder&&Object.keys(st.textfelder).some(function(k){return st.textfelder[k]&&st.textfelder[k].trim();});
+      if(st.done||hasMess||hasChecked||hasItems||hasTf){found={year:yr,qi:qi,st:st};break outer;}
+    }
+  }
+  return found;
+}
+function renderLastProtokoll(slug,gw,year,qi,st,tmpl){
+  var qLabel='Q'+(qi+1)+' '+year;
+  var html='<div style="margin-bottom:12px;font-size:.82rem;color:var(--muted);">'+escHtml(qLabel)+(st.kollege?' · '+escHtml(st.kollege):'')+(st.done?' · <span style="color:var(--ok)">✓ Erledigt</span>':'')+'</div>';
+
+  // BMA: Messungen aus Template-Struktur
+  if(tmpl&&tmpl.abschnitte){
+    var messungen=st.messungen||{};
+    var textfelder=st.textfelder||{};
+    var checked=st.checked||{};
+    tmpl.abschnitte.forEach(function(abs){
+      var absHtml=''; // per-Abschnitt
+      abs.punkte.forEach(function(punkt){
+        // Messfelder
+        if(punkt.messfelder&&punkt.messfelder.length){
+          var rows='';
+          punkt.messfelder.forEach(function(mf){
+            var val=messungen[mf.id];
+            if(val!==undefined&&val!==''){
+              rows+='<tr><td style="padding:4px 8px;border-bottom:1px solid var(--border);color:var(--muted);font-size:.8rem;">'+escHtml(mf.label)+'</td>'
+                +'<td style="padding:4px 8px;border-bottom:1px solid var(--border);font-weight:600;text-align:right;">'+escHtml(val)+' '+escHtml(mf.einheit||'')+'</td></tr>';
+            }
+          });
+          if(rows)absHtml+='<table style="width:100%;border-collapse:collapse;margin-bottom:4px;">'+rows+'</table>';
+        }
+        // Textfelder
+        if(punkt.textfeld){
+          var tfVal=(textfelder[punkt.id]||'').trim();
+          if(tfVal)absHtml+='<div style="margin-bottom:6px;"><div style="font-size:.78rem;color:var(--muted);margin-bottom:2px;">'+escHtml(punkt.text)+'</div>'
+            +'<div style="background:var(--surface2);border-radius:6px;padding:6px 10px;font-size:.85rem;white-space:pre-wrap;">'+escHtml(tfVal)+'</div></div>';
+        }
+        // Checkboxen (nur angehakte zeigen)
+        if(!punkt.messfelder&&!punkt.textfeld&&!punkt.messfelder_pro_netzteil){
+          var ckKey=abs.id+'_'+punkt.id;
+          if(checked[ckKey]){
+            absHtml+='<div style="font-size:.82rem;color:var(--ok);padding:2px 0;">✓ '+escHtml(punkt.text)+'</div>';
+          }
+        }
+      });
+      if(absHtml){
+        html+='<div style="margin-bottom:10px;"><div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:6px;">'+escHtml(abs.titel)+'</div>'+absHtml+'</div>';
+      }
+    });
+  } else {
+    // Einfache Checkliste: items[]
+    var items=CHECKLISTS[gw]||[];
+    var stItems=st.items||[];
+    var anyChecked=false;
+    var rows='';
+    items.forEach(function(label,i){
+      if(stItems[i]){
+        rows+='<div style="font-size:.85rem;padding:3px 0;color:var(--ok);">✓ '+escHtml(typeof stItems[i]==='string'?stItems[i]:label)+'</div>';
+        anyChecked=true;
+      }
+    });
+    if(anyChecked)html+=rows;
+    else html+='<div style="color:var(--muted);font-size:.85rem;">Keine Einträge gefunden.</div>';
+  }
+  return html;
+}
+document.getElementById('letztesProtClose').addEventListener('click',function(){
+  document.getElementById('letztesProtModal').hidden=true;
+});
+document.getElementById('letztesProtModal').addEventListener('click',function(e){
+  if(e.target===this)this.hidden=true;
+});
+document.getElementById('letztesProt').addEventListener('click',function(){
+  var m=state.modal;
+  if(!m)return;
+  var last=findLastProtokoll(m.slug,m.gw,m.year,m.qi);
+  var modal=document.getElementById('letztesProtModal');
+  var title=document.getElementById('letztesProtTitle');
+  var body=document.getElementById('letztesProtBody');
+  if(!last){
+    title.textContent='Letztes Protokoll';
+    body.innerHTML='<div style="color:var(--muted);padding:8px 0;">Kein früheres Protokoll gefunden.</div>';
+    modal.hidden=false;
+    return;
+  }
+  var tmpl=null;
+  if(m.bma){var anl=getBmaAnlagen(m.slug);tmpl=getBmaTemplate(m.slug);}
+  title.textContent='Letztes Protokoll – Q'+(last.qi+1)+' '+last.year;
+  body.innerHTML=renderLastProtokoll(m.slug,m.gw,last.year,last.qi,last.st,tmpl);
+  modal.hidden=false;
+});
 
 // ── BMA CHECKLISTE STRUKTURIERT ───────────────────────────────
 function openBmaChecklist(slug,gw,srcQ){
