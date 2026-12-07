@@ -887,7 +887,8 @@ document.getElementById('backupBtn').addEventListener('click',function(){
     kunden:KUNDEN,
     faelligkeit:FAELLIGKEIT,
     anlagen:ANLAGEN,
-    vorgemerkt:VORGEMERKT
+    vorgemerkt:VORGEMERKT,
+    status:state.status
   };
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var url=URL.createObjectURL(blob);
@@ -922,10 +923,12 @@ document.getElementById('restoreFile').addEventListener('change',function(){
       if(data.faelligkeit)FAELLIGKEIT=data.faelligkeit;
       if(data.anlagen)ANLAGEN=data.anlagen;
       if(data.vorgemerkt)VORGEMERKT=data.vorgemerkt;
+      if(data.status)state.status=data.status;
       localStorage.setItem(KUNDEN_KEY,JSON.stringify(KUNDEN));
       localStorage.setItem(FAELL_CACHE_KEY,JSON.stringify(FAELLIGKEIT));
       localStorage.setItem(ANLAGEN_CACHE_KEY,JSON.stringify(ANLAGEN));
       localStorage.setItem(VGM_CACHE_KEY,JSON.stringify(VORGEMERKT));
+      localStorage.setItem(ST_KEY,JSON.stringify(state.status));
       renderAll();
       toast('✓ Backup wiederhergestellt','ok');
     });
