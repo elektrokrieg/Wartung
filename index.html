@@ -632,7 +632,35 @@ try{
   var _ks=localStorage.getItem(KUNDEN_KEY);
   KUNDEN=_ks?JSON.parse(_ks):KUNDEN_DEFAULT.map(function(k){return JSON.parse(JSON.stringify(k));});
 }catch(e){KUNDEN=KUNDEN_DEFAULT.map(function(k){return JSON.parse(JSON.stringify(k));});}
-function persistKunden(){localStorage.setItem(KUNDEN_KEY,JSON.stringify(KUNDEN));}
+var _kundenSaving=false,_kundenPending=false;
+function persistKunden(){
+  localStorage.setItem(KUNDEN_KEY,JSON.stringify(KUNDEN));
+  if(!ghIsConfigured())return;
+  _flushKunden();
+}
+function _flushKunden(){
+  if(_kundenSaving){_kundenPending=true;return;}
+  _kundenSaving=true;_kundenPending=false;
+  var path='wartung/stammdaten.json';
+  ghGetFile(path).then(function(res){
+    var sha=res?res.sha:null;
+    return ghPutFile(path,KUNDEN,'Stammdaten',sha);
+  }).then(function(){
+    _kundenSaving=false;
+    if(_kundenPending)_flushKunden();
+  }).catch(function(){
+    _kundenSaving=false;
+    queueFile('kunden');
+  });
+}
+function loadKunden(){
+  return ghGetFile('wartung/stammdaten.json').then(function(res){
+    if(res&&Array.isArray(res.payload)&&res.payload.length>0){
+      KUNDEN=res.payload;
+      localStorage.setItem(KUNDEN_KEY,JSON.stringify(KUNDEN));
+    }
+  }).catch(function(){});
+}
 // Einmalige Migration: Q-Flag automatisch setzen wo Q1–Q4 komplett gesetzt sind
 (function migrateQuartalswartungen(){
   var changed=false;
@@ -1852,7 +1880,7 @@ document.getElementById('refreshBtn').addEventListener('click',function(){
   var btn=this;
   btn.classList.add('spinning');
   btn.disabled=true;
-  Promise.all([loadVorgemerkt(),loadAnlagen(),loadFaelligkeit()]).then(function(){
+  Promise.all([loadKunden(),loadVorgemerkt(),loadAnlagen(),loadFaelligkeit()]).then(function(){
     return pullAndMerge();
   }).catch(function(){
     renderAll();
@@ -3461,6 +3489,7 @@ window.addEventListener('online',function(){
   if(offlineQueue.files.anlagen){promises.push(ghGetFile('wartung/anlagen.json').then(function(res){return ghPutFile('wartung/anlagen.json',ANLAGEN,'Anlagendaten (Offline-Sync)',res?res.sha:null);}));}
   if(offlineQueue.files.faelligkeit){promises.push(ghGetFile('wartung/faelligkeit.json').then(function(res){return ghPutFile('wartung/faelligkeit.json',FAELLIGKEIT,'Fälligkeit (Offline-Sync)',res?res.sha:null);}));}
   if(offlineQueue.files.vorgemerkt){promises.push(ghGetFile('wartung/vorgemerkt.json').then(function(res){return ghPutFile('wartung/vorgemerkt.json',VORGEMERKT,'Vorgemerkt (Offline-Sync)',res?res.sha:null);}));}
+  if(offlineQueue.files.kunden){promises.push(ghGetFile('wartung/stammdaten.json').then(function(res){return ghPutFile('wartung/stammdaten.json',KUNDEN,'Stammdaten (Offline-Sync)',res?res.sha:null);}));}
   Promise.all(promises).then(function(){
     offlineQueue={slugs:{},files:{}};persistQueue();
     setSyncStatus('ok','Synchron');toast('↑ Offline-Änderungen synchronisiert','ok');
@@ -3471,7 +3500,7 @@ window.addEventListener('online',function(){
 setSyncStatus(ghIsConfigured()?'ok':'off',ghIsConfigured()?'Synchron':'Nicht verbunden');
 _syncPendingLabel();
 if(ghIsConfigured()){
-  Promise.all([loadVorgemerkt(),loadAnlagen(),loadFaelligkeit()]).then(function(){renderAll();});
+  Promise.all([loadKunden(),loadVorgemerkt(),loadAnlagen(),loadFaelligkeit()]).then(function(){renderAll();});
 }else{renderAll();}
 </script>
 </body>
