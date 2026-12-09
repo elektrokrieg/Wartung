@@ -556,7 +556,11 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
         </div>
         <div class="form-group">
           <label>Anschrift</label>
-          <input id="keAnschrift" placeholder="Straße, PLZ Ort (optional)" autocomplete="off">
+          <input id="keStrasse" placeholder="Straße und Hausnummer (optional)" autocomplete="off">
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input id="kePlz" placeholder="PLZ" inputmode="numeric" autocomplete="off" style="flex:0 0 90px;">
+            <input id="keAdrOrt" placeholder="Ort" autocomplete="off" style="flex:1;">
+          </div>
         </div>
         <div class="form-group">
           <label>Telefonnummer Objekt</label>
@@ -1687,7 +1691,19 @@ function openKundeModal(id){
   document.getElementById('keOrt').value=k?k.ort:'';
   document.getElementById('keObjekt').value=k?k.objekt:'';
   document.getElementById('keZusatz').value=k?k.zusatz:'';
-  document.getElementById('keAnschrift').value=k?k.anschrift||'':'';
+  (function(){
+    var str='',plz='',ao='';
+    if(k){
+      if(k.strasse!==undefined||k.plz!==undefined||k.adrOrt!==undefined){str=k.strasse||'';plz=k.plz||'';ao=k.adrOrt||'';}
+      else if(k.anschrift){
+        var m=String(k.anschrift).match(/^(.*?)[,;]\s*(\d{5})\s+(.*)$/);
+        if(m){str=m[1].trim();plz=m[2];ao=m[3].trim();}else{str=k.anschrift;}
+      }
+    }
+    document.getElementById('keStrasse').value=str;
+    document.getElementById('kePlz').value=plz;
+    document.getElementById('keAdrOrt').value=ao;
+  })();
   document.getElementById('keTelObjekt').value=k?k.telObjekt||'':'';
   // Migration: alte Einzelfelder → kontakte[]
   var initKontakte=k?k.kontakte||[]:[];
@@ -1751,7 +1767,10 @@ document.getElementById('kundeSaveBtn').addEventListener('click',function(){
   var ort=document.getElementById('keOrt').value.trim();
   var obj=document.getElementById('keObjekt').value.trim();
   var zus=document.getElementById('keZusatz').value.trim();
-  var anschrift=document.getElementById('keAnschrift').value.trim();
+  var strasse=document.getElementById('keStrasse').value.trim();
+  var plz=document.getElementById('kePlz').value.trim();
+  var adrOrt=document.getElementById('keAdrOrt').value.trim();
+  var anschrift=[strasse,[plz,adrOrt].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   var telObjekt=document.getElementById('keTelObjekt').value.trim();
   var kontakte=readKontakteFromModal();
   if(!ort||!obj){toast('Ort und Objekt sind Pflichtfelder.','');return;}
@@ -1761,9 +1780,9 @@ document.getElementById('kundeSaveBtn').addEventListener('click',function(){
   var hasBmaQ=!!(gewerke['BMA']&&gewerke['BMA'].every(Boolean));
   if(_editKundeId){
     var k=KUNDEN.find(function(x){return x.id===_editKundeId;});
-    if(k){k.ort=ort;k.objekt=obj;k.zusatz=zus;k.anschrift=anschrift;k.telObjekt=telObjekt;k.kontakte=kontakte;k.gewerke=gewerke;k.quartalswartungen=quartalswartungen;k.hasBmaQ=hasBmaQ;k.auftraege=auftraege;}
+    if(k){k.ort=ort;k.objekt=obj;k.zusatz=zus;k.anschrift=anschrift;k.strasse=strasse;k.plz=plz;k.adrOrt=adrOrt;k.telObjekt=telObjekt;k.kontakte=kontakte;k.gewerke=gewerke;k.quartalswartungen=quartalswartungen;k.hasBmaQ=hasBmaQ;k.auftraege=auftraege;}
   }else{
-    KUNDEN.push({id:uniqueSlug(ort,obj,zus),ort:ort,objekt:obj,zusatz:zus,anschrift:anschrift,telObjekt:telObjekt,kontakte:kontakte,hasBmaQ:hasBmaQ,auftraege:auftraege,gewerke:gewerke,quartalswartungen:quartalswartungen});
+    KUNDEN.push({id:uniqueSlug(ort,obj,zus),ort:ort,objekt:obj,zusatz:zus,anschrift:anschrift,strasse:strasse,plz:plz,adrOrt:adrOrt,telObjekt:telObjekt,kontakte:kontakte,hasBmaQ:hasBmaQ,auftraege:auftraege,gewerke:gewerke,quartalswartungen:quartalswartungen});
   }
   KUNDEN.sort(function(a,b){return a.ort.localeCompare(b.ort,'de')||a.objekt.localeCompare(b.objekt,'de');});
   persistKunden();
