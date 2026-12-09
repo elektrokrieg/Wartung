@@ -3881,6 +3881,19 @@ function renamePolizei(){
   KUNDEN.forEach(function(k){
     if(k.id.indexOf('meiningen-polizei-')===0&&k.objekt!=='Bildungszentrum Thüringer Polizei'){k.objekt='Bildungszentrum Thüringer Polizei';ch=true;}
   });
+  // Adresse + Kontakte von Haus 1 auf alle Häuser übernehmen (nur wenn dort leer oder noch der alte Einzelkontakt)
+  var h1=KUNDEN.find(function(x){return x.id==='meiningen-polizei-haus-1';});
+  if(h1&&h1.kontakte&&h1.kontakte.length){
+    KUNDEN.forEach(function(k){
+      if(k===h1||k.id.indexOf('meiningen-polizei-')!==0)return;
+      var kt=k.kontakte||[];
+      var leer=kt.length===0||(kt.length===1&&!kt[0].email&&kt[0].name==='Uwe Schröder');
+      if(!leer)return;
+      k.strasse=h1.strasse;k.plz=h1.plz;k.adrOrt=h1.adrOrt;k.anschrift=h1.anschrift;k.telObjekt=h1.telObjekt||'';
+      k.kontakte=JSON.parse(JSON.stringify(h1.kontakte));
+      ch=true;
+    });
+  }
   if(ch)persistKunden();
 }
 function applyKontaktImport(){
