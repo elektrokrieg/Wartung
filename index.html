@@ -191,6 +191,9 @@ a{color:inherit;text-decoration:none;}
 .stamm-search{flex:1;background:var(--surface2);border:1px solid var(--border);
   color:var(--text);padding:10px 14px;border-radius:var(--radius);font-size:.9rem;}
 .stamm-search::placeholder{color:var(--muted);}
+.plan-search{flex:1 1 100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:8px 12px;border-radius:var(--radius);font-size:.9rem;min-width:0;}
+.plan-search::placeholder{color:var(--muted);}
 .btn-add-kunde{background:var(--accent);border:none;color:#fff;padding:9px 14px;
   border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;white-space:nowrap;}
 .stamm-stamm-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
@@ -404,6 +407,7 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
     </label>
     <button class="batch-toggle-btn" id="batchToggleBtn" title="Manueller Upload: Änderungen erst beim Klick auf Hochladen speichern">⏸ Manuell</button>
     <button class="batch-upload-btn" id="batchUploadBtn" title="Alle lokalen Änderungen jetzt hochladen" hidden>☁ <span id="batchCount">0</span> hochladen</button>
+    <input class="plan-search" id="planSearch" type="search" placeholder="Suche: Ort, Name, Adresse…" autocomplete="off">
   </div>
   <div class="main">
     <div id="kundenListe"></div>
@@ -1440,6 +1444,20 @@ function renderPlan(){
     });
   }
 
+  var planQ=(document.getElementById('planSearch').value||'').trim().toLowerCase();
+  if(planQ){
+    var words=planQ.split(/\s+/);
+    list=list.filter(function(k){
+      var hay=[k.ort,k.objekt,k.zusatz,k.anschrift,k.strasse,k.plz,k.adrOrt].concat((k.kontakte||[]).map(function(c){return c.name;})).join(' ').toLowerCase();
+      return words.every(function(w){return hay.indexOf(w)>=0;});
+    });
+  }
+
+  if(!list.length&&planQ){
+    document.getElementById('kundenListe').innerHTML=
+      '<div class="empty-state"><div class="big">🔍</div><div>Keine Treffer.</div></div>';
+    return;
+  }
   if(!list.length){
     document.getElementById('kundenListe').innerHTML=
       '<div class="empty-state"><div class="big">✓</div><div>Alle Wartungen erledigt.</div></div>';
@@ -2120,6 +2138,7 @@ _updateBatchUI();
 
 // ── STAMM SEARCH ──────────────────────────────────────────────
 document.getElementById('stammSearch').addEventListener('input',function(){renderStamm();});
+document.getElementById('planSearch').addEventListener('input',function(){renderPlan();});
 
 // ── REFRESH BUTTON ───────────────────────────────────────────
 document.getElementById('refreshBtn').addEventListener('click',function(){
