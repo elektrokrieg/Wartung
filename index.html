@@ -1000,6 +1000,7 @@ document.getElementById('restoreFile').addEventListener('change',function(){
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function showToast(msg){toast(msg,'');}
 function toast(msg,cls){
   var el=document.getElementById('toast');
   el.textContent=msg;el.className='toast '+(cls||'');
@@ -2679,6 +2680,7 @@ function openAnlEditModal(slug,anl){
   var isNew=!slug||!anl;
   document.getElementById('anlEditTitle').textContent=isNew?'Neue Anlage anlegen':'Anlagendaten bearbeiten';
   document.getElementById('anlEditBody').innerHTML=buildAnlEditForm(slug,anl,isNew);
+  zInitNodes(anl);
   // Dynamische Event-Listener nach Render
   document.getElementById('anlEditModal').hidden=false;
   document.body.style.overflow='hidden';
@@ -2808,6 +2810,12 @@ function buildAnlEditForm(slug,anl,isNew){
   }
   h+='</div>';
 
+  // Weitere Zentralen
+  h+='<div id="anlZentralenExtra">';
+  (a.weitereZentralen||[]).forEach(function(z,zi){h+=zentraleBlockHtml(zi+2,z);});
+  h+='</div>';
+  h+='<button class="anl-add-btn" style="margin:8px 0 14px;" onclick="addZentrale()">+ Zentrale hinzufügen</button>';
+
   // Wählgerät / Übertragungseinrichtung
   var wg=(a&&a.waehlgeraet)||{typ:'',meldungen:[],akkus:[]};
   var wgMl=wg.meldungen||[];
@@ -2833,6 +2841,134 @@ function buildAnlEditForm(slug,anl,isNew){
   return h;
 }
 
+
+// ── WEITERE ZENTRALEN (Edit) ───────────────────────────────────
+function zInitNodes(anl){
+  var ex=(anl&&anl.weitereZentralen)||[];
+  document.querySelectorAll('#anlZentralenExtra .anl-zentrale').forEach(function(n,i){
+    n._old=ex[i]||{};n._mg=null;n._sg=null;
+  });
+}
+function zentraleBlockHtml(nr,z){
+  z=z||{};
+  var hst=z.hersteller||'Esser';
+  var typen=_HERSTELLER_TYPEN[hst]||[];
+  var base=nr*100;
+  var h='<div class="anl-edit-section anl-zentrale">';
+  h+='<div class="anl-edit-section-title" style="display:flex;align-items:center;justify-content:space-between;"><span class="zt-title">Zentrale '+nr+'</span>'
+    +'<button class="anl-remove-btn" style="width:auto;padding:2px 8px;" onclick="removeZentrale(this)">✕ entfernen</button></div>';
+  h+='<div class="anl-edit-row"><label>Hersteller</label><select class="zf-hersteller" onchange="zUpdateTyp(this)">';
+  ['Esser','Telenot'].forEach(function(x){h+='<option value="'+x+'"'+(hst===x?' selected':'')+'>'+x+'</option>';});
+  h+='</select></div>';
+  h+='<div class="anl-edit-row"><label>Typ / Modell</label><select class="zf-typ">';
+  typen.forEach(function(t){h+='<option value="'+escHtml(t)+'"'+(z.typ===t?' selected':'')+'>'+escHtml(t)+'</option>';});
+  h+='</select></div>';
+  function r(lbl,cls,val,type,ph){return '<div class="anl-edit-row"><label>'+lbl+'</label><input class="'+cls+'" type="'+type+'" value="'+escHtml(String(val==null?'':val))+'" placeholder="'+ph+'"></div>';}
+  h+=r('Baujahr','zf-baujahr',z.baujahr,'number','');
+  h+=r('Zentrale-Nr.','zf-nr',z.zentraleNr,'text','');
+  h+=r('Standort BMZ','zf-standort',z.standort,'text','z.B. EG Flur');
+  h+=r('Software','zf-software',z.softwareVersion,'text','');
+  h+='<div style="font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px;">Akkus (BMZ):</div><div class="zl-akku">';
+  (z.akkus||[]).forEach(function(ak,i){h+=akkuRow(base+i,ak);});
+  h+='</div><button class="anl-add-btn" onclick="zAdd(this,\'akku\')">+ Akku hinzufügen</button>';
+  h+='<div style="font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px;">Ringleitungen:</div><div class="zl-rl">';
+  (z.ringleitungen||[]).forEach(function(x,i){h+=rlRow(base+i,x);});
+  h+='</div><button class="anl-add-btn" onclick="zAdd(this,\'rl\')">+ Ringleitung hinzufügen</button>';
+  h+='<div style="font-size:.78rem;font-weight:600;color:var(--muted);margin:8px 0 4px;">Netzteile / DCU:</div><div class="zl-nt">';
+  (z.netzteile||[]).forEach(function(x,i){h+=ntBlock(base+i,x);});
+  h+='</div><button class="anl-add-btn" onclick="zAdd(this,\'nt\')">+ Netzteil / DCU hinzufügen</button>';
+  var nm=(z.meldegruppen||[]).length,ns=(z.steuergruppen||[]).length;
+  h+='<div class="anl-edit-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;"><span>Meldegruppen <span class="zi-mg">'+(nm?'('+nm+')':'')+'</span></span>'
+    +'<label class="csv-import-btn">📂 CSV importieren<input type="file" accept=".csv" style="display:none" onchange="zImportCsv(\'meldegruppen\',this)"></label></div>';
+  h+='<div class="anl-edit-section-title" style="display:flex;align-items:center;justify-content:space-between;"><span>Steuergruppen <span class="zi-sg">'+(ns?'('+ns+')':'')+'</span></span>'
+    +'<label class="csv-import-btn">📂 CSV importieren<input type="file" accept=".csv" style="display:none" onchange="zImportCsv(\'steuergruppen\',this)"></label></div>';
+  h+='</div>';
+  return h;
+}
+function zRelabel(){
+  document.querySelectorAll('#anlZentralenExtra .anl-zentrale .zt-title').forEach(function(t,i){t.textContent='Zentrale '+(i+2);});
+}
+function addZentrale(){
+  var box=document.getElementById('anlZentralenExtra');
+  if(!box)return;
+  var n=box.querySelectorAll('.anl-zentrale').length;
+  var d=document.createElement('div');d.innerHTML=zentraleBlockHtml(n+2,{akkus:[],ringleitungen:[],netzteile:[]});
+  var node=d.firstChild;node._old={};node._mg=null;node._sg=null;
+  box.appendChild(node);
+  node.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function removeZentrale(btn){
+  var node=btn.closest('.anl-zentrale');
+  confirmDialog('Zentrale entfernen?','Diese Zentrale wird beim Speichern samt Akkus, Ringleitungen, Netzteilen, Melde- und Steuergruppen gelöscht.','Entfernen').then(function(ok){
+    if(!ok)return;
+    node.parentElement.removeChild(node);zRelabel();
+  });
+}
+function zUpdateTyp(sel){
+  var node=sel.closest('.anl-zentrale');
+  var t=node.querySelector('.zf-typ');t.innerHTML='';
+  (_HERSTELLER_TYPEN[sel.value]||[]).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;t.appendChild(o);});
+}
+function zAdd(btn,kind){
+  var node=btn.closest('.anl-zentrale');
+  var nodes=Array.prototype.slice.call(document.querySelectorAll('#anlZentralenExtra .anl-zentrale'));
+  var base=(nodes.indexOf(node)+2)*100;
+  var list=node.querySelector('.zl-'+kind);
+  var cnt=list.children.length+50;
+  var html=kind==='akku'?akkuRow(base+cnt,{}):kind==='rl'?rlRow(base+cnt,{}):ntBlock(base+cnt,{akkus:[]});
+  var d=document.createElement('div');d.innerHTML=html;list.appendChild(d.firstChild);
+}
+function zImportCsv(type,inputEl){
+  var file=inputEl.files[0];if(!file)return;
+  var node=inputEl.closest('.anl-zentrale');
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var result=parseCsvGroups(parseCsvRows(e.target.result),type);
+    if(!result){showToast('CSV konnte nicht gelesen werden.');return;}
+    if(result.error){showToast(result.error);return;}
+    if(type==='meldegruppen'){node._mg=result.data;node.querySelector('.zi-mg').textContent='('+result.data.length+' neu)';}
+    else{node._sg=result.data;node.querySelector('.zi-sg').textContent='('+result.data.length+' neu)';}
+    showToast('✓ '+result.data.length+' '+(type==='meldegruppen'?'Meldegruppen':'Steuergruppen')+' bereit – wird beim Speichern übernommen.');
+    inputEl.value='';
+  };
+  reader.readAsText(file,'utf-8');
+}
+function readZentralenEdit(){
+  var out=[];
+  document.querySelectorAll('#anlZentralenExtra .anl-zentrale').forEach(function(node){
+    function q(c){var e=node.querySelector(c);return e?e.value.trim():'';}
+    var old=node._old||{};
+    var bj=parseInt(q('.zf-baujahr'),10);
+    var z={hersteller:q('.zf-hersteller'),typ:q('.zf-typ'),baujahr:isNaN(bj)?null:bj,zentraleNr:q('.zf-nr'),standort:q('.zf-standort'),softwareVersion:q('.zf-software'),akkus:[],ringleitungen:[],netzteile:[]};
+    node.querySelectorAll('.zl-akku .anl-edit-list-item').forEach(function(el){
+      var t=el.querySelector('[data-akku-typ]'),k=el.querySelector('[data-akku-kap]'),e=el.querySelector('[data-akku-einbau]');
+      if(!t||!t.value.trim())return;
+      z.akkus.push({typ:t.value.trim(),kapazitaet:k?k.value.trim():'',einbau:e?e.value.trim():''});
+    });
+    node.querySelectorAll('.zl-rl .anl-edit-list-item').forEach(function(el){
+      var nr=el.querySelector('[data-rl-nr]'),b=el.querySelector('[data-rl-bez]');
+      var n=parseInt(nr?nr.value:'',10);if(isNaN(n))return;
+      z.ringleitungen.push({nr:n,bezeichnung:b?b.value.trim():''});
+    });
+    node.querySelectorAll('.zl-nt .anl-edit-netzteil').forEach(function(ntEl){
+      function g(c){var e=ntEl.querySelector(c);return e?e.value.trim():'';}
+      var id=g('[data-nt-id]');if(!id)return;
+      var ak=[];
+      ntEl.querySelectorAll('.anl-edit-list-item').forEach(function(aEl){
+        var t=aEl.querySelector('[data-ntakku-typ]'),e=aEl.querySelector('[data-ntakku-einbau]');
+        if(!t||!t.value.trim())return;
+        ak.push({typ:t.value.trim(),einbau:e?e.value.trim():''});
+      });
+      var sp=ntEl.querySelector('[data-nt-spannung]:checked');
+      z.netzteile.push({id:id,name:g('[data-nt-name]'),typ:g('[data-nt-typ]'),standort:g('[data-nt-standort]'),spannung:sp?sp.value:'12V',akkus:ak});
+    });
+    z.meldegruppen=node._mg!=null?node._mg:(old.meldegruppen||[]);
+    z.steuergruppen=node._sg!=null?node._sg:(old.steuergruppen||[]);
+    out.push(z);
+  });
+  return out;
+}
+
 function importCsvGroupsEdit(type,inputEl){
   var file=inputEl.files[0];
   if(!file)return;
@@ -2852,6 +2988,7 @@ function importCsvGroupsEdit(type,inputEl){
     if(!slug&&selEl)slug=selEl.value;
     var anl=slug?getBmaAnlagen(slug):null;
     document.getElementById('anlEditBody').innerHTML=buildAnlEditForm(slug,anl,!slug||!anl);
+    zInitNodes(anl);
   };
   reader.readAsText(file,'utf-8');
 }
@@ -3082,6 +3219,9 @@ function saveAnlEdit(){
   if(_anlEditMeldegruppen!==null)anl.meldegruppen=_anlEditMeldegruppen;
   if(_anlEditSteuergruppen!==null)anl.steuergruppen=_anlEditSteuergruppen;
 
+  var wz=readZentralenEdit();
+  if(wz.length)anl.weitereZentralen=wz;else delete anl.weitereZentralen;
+
   // In Cache speichern
   BMA_ANLAGEN_CACHE[slug]=anl;
   try{localStorage.setItem(BMA_ANL_LS,JSON.stringify(BMA_ANLAGEN_CACHE));}catch(e){}
@@ -3125,9 +3265,11 @@ function saveAnlEdit(){
   renderAnlagenTab();
 }
 
-function buildAnlagenDetailHtml(anl){
+function buildAnlagenDetailHtml(anl,noCsv){
   var h='';
+  var _ex=(!noCsv&&anl.weitereZentralen)||[];
   // Stammdaten
+  if(!noCsv&&_ex.length)h+='<div class="anl-section-title" style="font-size:1rem;margin-top:4px;">Zentrale 1</div>';
   h+='<div class="anl-section"><div class="anl-section-title">Stammdaten</div><div class="anl-grid">';
   function af(label,val){return '<div class="anl-field"><div class="anl-field-label">'+escHtml(label)+'</div><div class="anl-field-value'+(val?'':' empty')+'">'+escHtml(val||'–')+'</div></div>';}
   h+=af('Hersteller',anl.hersteller);
@@ -3179,7 +3321,7 @@ function buildAnlagenDetailHtml(anl){
   h+='<div class="anl-section">';
   h+='<div class="anl-section-title" style="display:flex;align-items:center;justify-content:space-between;">';
   h+='<span>Meldegruppen'+(anl.meldegruppen&&anl.meldegruppen.length?' ('+anl.meldegruppen.length+')':'')+'</span>';
-  h+='<label class="csv-import-btn" title="Meldegruppen aus CSV-Datei importieren">📂 CSV importieren<input type="file" accept=".csv" style="display:none" onchange="importCsvGroups(\''+escHtml(anlSlug)+'\',\'meldegruppen\',this)"></label>';
+  if(!noCsv)h+='<label class="csv-import-btn" title="Meldegruppen aus CSV-Datei importieren">📂 CSV importieren<input type="file" accept=".csv" style="display:none" onchange="importCsvGroups(\''+escHtml(anlSlug)+'\',\'meldegruppen\',this)"></label>';
   h+='</div>';
   if(anl.meldegruppen&&anl.meldegruppen.length){
     h+='<table class="anl-table"><thead><tr><th>Nr.</th><th>Bezeichnung</th><th>Rgl.</th><th>Melder</th></tr></thead><tbody>';
@@ -3195,7 +3337,7 @@ function buildAnlagenDetailHtml(anl){
   h+='<div class="anl-section">';
   h+='<div class="anl-section-title" style="display:flex;align-items:center;justify-content:space-between;">';
   h+='<span>Steuergruppen'+(anl.steuergruppen&&anl.steuergruppen.length?' ('+anl.steuergruppen.length+')':'')+'</span>';
-  h+='<label class="csv-import-btn" title="Steuergruppen aus CSV-Datei importieren">📂 CSV importieren<input type="file" accept=".csv" style="display:none" onchange="importCsvGroups(\''+escHtml(anlSlug)+'\',\'steuergruppen\',this)"></label>';
+  if(!noCsv)h+='<label class="csv-import-btn" title="Steuergruppen aus CSV-Datei importieren">📂 CSV importieren<input type="file" accept=".csv" style="display:none" onchange="importCsvGroups(\''+escHtml(anlSlug)+'\',\'steuergruppen\',this)"></label>';
   h+='</div>';
   if(anl.steuergruppen&&anl.steuergruppen.length){
     h+='<table class="anl-table"><thead><tr><th>Nr.</th><th>Bezeichnung</th><th>Art</th></tr></thead><tbody>';
@@ -3207,6 +3349,10 @@ function buildAnlagenDetailHtml(anl){
     h+='<div style="color:var(--muted);padding:0.5rem 0;font-size:0.9em;">Noch keine Steuergruppen hinterlegt. CSV importieren.</div>';
   }
   h+='</div>';
+  _ex.forEach(function(z,zi){
+    h+='<div class="anl-section-title" style="font-size:1rem;margin-top:18px;border-top:2px solid var(--border,#ccc);padding-top:10px;">Zentrale '+(zi+2)+'</div>';
+    h+=buildAnlagenDetailHtml(Object.assign({},z,{slug:'',weitereZentralen:null}),true);
+  });
   return h;
 }
 
@@ -3488,12 +3634,14 @@ function getAufschaltungInfo(anl){
   return {lbl:_AUFSCHALTUNG_LBL[id]||id,lines:[tel]};
 }
 
+function zentralenOf(anl){return anl?[anl].concat(anl.weitereZentralen||[]):[];}
+function zPrefix(zi){return zi===0?'':'z'+(zi+1)+'_';}
 function renderBmaCheckItems(tmpl,anl,st,isDone){
   var checked=st.checked||{};
   var messungen=st.messungen||{};
   var textfelder=st.textfelder||{};
-  var ringleitungen=(anl&&anl.ringleitungen)||[];
-  var netzteile=(anl&&anl.netzteile)||[];
+  var zs=zentralenOf(anl);
+  var netzteile=[];zs.forEach(function(z){netzteile=netzteile.concat(z.netzteile||[]);});
   var hatWaehlgeraet=!!(anl&&anl.waehlgeraet&&(anl.waehlgeraet.typ||anl.waehlgeraet.meldungen&&anl.waehlgeraet.meldungen.length));
   var dis=isDone?' disabled':'';
   var auf=getAufschaltungInfo(anl);
@@ -3530,30 +3678,34 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
           +'<input type="checkbox" id="bci_'+escHtml(pid)+'"'+(isChecked?' checked':'')+dis+'>'
           +'<label for="bci_'+escHtml(pid)+'">'+escHtml(punkt.text)+'</label>'
           +'</div>';
-        html+='<div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte</div><div class="chk-mf-grid">';
-        punkt.messfelder.forEach(function(mf){
-          var val=messungen[mf.id]||'';
-          html+='<div class="chk-mf-item">'
-            +'<div class="chk-mf-label">'+escHtml(mf.label)+(mf.pflicht?' *':'')+'</div>'
-            +'<div class="chk-mf-row">'
-            +'<input class="chk-mf-input" id="bmf_'+escHtml(mf.id)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(val)+'"'+dis+(mf.pflicht?' data-pflicht="1"':'')+' data-mfid="'+escHtml(mf.id)+'">'
-            +'<span class="chk-mf-einheit">'+escHtml(mf.einheit)+'</span>'
-            +'</div></div>';
-        });
-        // Dynamic Ringleitungen
-        if(punkt.ringleitungen_dynamisch&&ringleitungen.length){
-          ringleitungen.forEach(function(rl){
-            var rlKey='rl_'+rl.nr;
-            var rlVal=messungen[rlKey]||'';
+        (zs.length?zs:[{}]).forEach(function(z,zi){
+          var pre=zPrefix(zi);
+          var ringleitungen=z.ringleitungen||[];
+          html+='<div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte'+(zs.length>1?' – Zentrale '+(zi+1):'')+'</div><div class="chk-mf-grid">';
+          punkt.messfelder.forEach(function(mf){
+            var key=pre+mf.id;
+            var val=messungen[key]||'';
             html+='<div class="chk-mf-item">'
-              +'<div class="chk-mf-label">RL '+escHtml(String(rl.nr))+' – '+escHtml(rl.bezeichnung||rl.name||'') +' *</div>'
+              +'<div class="chk-mf-label">'+escHtml(mf.label)+(mf.pflicht?' *':'')+'</div>'
               +'<div class="chk-mf-row">'
-              +'<input class="chk-mf-input" id="bmf_'+escHtml(rlKey)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(rlVal)+'"'+dis+' data-pflicht="1" data-mfid="'+escHtml(rlKey)+'">'
-              +'<span class="chk-mf-einheit">'+escHtml(punkt.ringleitung_einheit||'V')+'</span>'
+              +'<input class="chk-mf-input" id="bmf_'+escHtml(key)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(val)+'"'+dis+(mf.pflicht?' data-pflicht="1"':'')+' data-mfid="'+escHtml(key)+'">'
+              +'<span class="chk-mf-einheit">'+escHtml(mf.einheit)+'</span>'
               +'</div></div>';
           });
-        }
-        html+='</div></div>';
+          if(punkt.ringleitungen_dynamisch&&ringleitungen.length){
+            ringleitungen.forEach(function(rl){
+              var rlKey=pre+'rl_'+rl.nr;
+              var rlVal=messungen[rlKey]||'';
+              html+='<div class="chk-mf-item">'
+                +'<div class="chk-mf-label">RL '+escHtml(String(rl.nr))+' – '+escHtml(rl.bezeichnung||rl.name||'') +' *</div>'
+                +'<div class="chk-mf-row">'
+                +'<input class="chk-mf-input" id="bmf_'+escHtml(rlKey)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(rlVal)+'"'+dis+' data-pflicht="1" data-mfid="'+escHtml(rlKey)+'">'
+                +'<span class="chk-mf-einheit">'+escHtml(punkt.ringleitung_einheit||'V')+'</span>'
+                +'</div></div>';
+            });
+          }
+          html+='</div></div>';
+        });
         return;
       }
 
@@ -3573,11 +3725,12 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
         +'</div>'
         +leitstelleHint;
       // Steuergruppen-Liste unterhalb relevanter Punkte
-      var sgs=(anl&&anl.steuergruppen)||[];
+      var sgs=[];zs.forEach(function(z,zi){(z.steuergruppen||[]).forEach(function(sg){var c=Object.assign({},sg);c._z=zi;sgs.push(c);});});
+      function sgNr(sg){return (zs.length>1?'Z'+(sg._z+1)+' · ':'')+'SG '+String(sg.nr);}
       if(punkt.id==='steuergruppen_ab'&&sgs.length){
         html+='<div class="chk-sg-list">';
         sgs.forEach(function(sg){
-          html+='<div class="chk-sg-item"><span class="chk-sg-nr">SG '+escHtml(String(sg.nr))+'</span>'
+          html+='<div class="chk-sg-item"><span class="chk-sg-nr">'+escHtml(sgNr(sg))+'</span>'
             +(sg.zusatztext?'<span class="chk-sg-text">'+escHtml(sg.zusatztext)+'</span>':'')
             +(sg.artDesAusgangs?'<span class="chk-sg-art">'+escHtml(sg.artDesAusgangs)+'</span>':'')
             +'</div>';
@@ -3594,7 +3747,7 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
         if(bseSgs.length){
           html+='<div class="chk-sg-list">';
           bseSgs.forEach(function(sg){
-            html+='<div class="chk-sg-item"><span class="chk-sg-nr">SG '+escHtml(String(sg.nr))+'</span>'
+            html+='<div class="chk-sg-item"><span class="chk-sg-nr">'+escHtml(sgNr(sg))+'</span>'
               +(sg.zusatztext?'<span class="chk-sg-text">'+escHtml(sg.zusatztext)+'</span>':'')
               +(sg.artDesAusgangs?'<span class="chk-sg-art">'+escHtml(sg.artDesAusgangs)+'</span>':'')
               +'</div>';
@@ -3606,23 +3759,24 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
 
     // Dynamic Netzteile section
     if(abschnitt.netzteile_dynamisch&&netzteile.length){
-      netzteile.forEach(function(nt){
-        var ntId=nt.id||nt.name;
-        var template=getBmaTemplate(null);// we already have tmpl
-        // Find messfelder_pro_netzteil from first punkt
-        var mfpn=(abschnitt.punkte[0]&&abschnitt.punkte[0].messfelder_pro_netzteil)||[];
-        html+='<div class="chk-messfeld-group"><div class="chk-mf-title">'+escHtml(nt.name||nt.id)+'</div><div class="chk-mf-grid">';
-        mfpn.forEach(function(mf){
-          var ntKey='nt_'+ntId+'_'+mf.id;
-          var val=messungen[ntKey]||'';
-          html+='<div class="chk-mf-item">'
-            +'<div class="chk-mf-label">'+escHtml(mf.label)+(mf.pflicht?' *':'')+'</div>'
-            +'<div class="chk-mf-row">'
-            +'<input class="chk-mf-input" id="bmf_'+escHtml(ntKey)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(val)+'"'+dis+(mf.pflicht?' data-pflicht="1"':'')+' data-mfid="'+escHtml(ntKey)+'">'
-            +'<span class="chk-mf-einheit">'+escHtml(mf.einheit)+'</span>'
-            +'</div></div>';
+      zs.forEach(function(z,zi){
+        var pre=zPrefix(zi);
+        (z.netzteile||[]).forEach(function(nt){
+          var ntId=nt.id||nt.name;
+          var mfpn=(abschnitt.punkte[0]&&abschnitt.punkte[0].messfelder_pro_netzteil)||[];
+          html+='<div class="chk-messfeld-group"><div class="chk-mf-title">'+(zs.length>1?'Zentrale '+(zi+1)+' · ':'')+escHtml(nt.name||nt.id)+'</div><div class="chk-mf-grid">';
+          mfpn.forEach(function(mf){
+            var ntKey=pre+'nt_'+ntId+'_'+mf.id;
+            var val=messungen[ntKey]||'';
+            html+='<div class="chk-mf-item">'
+              +'<div class="chk-mf-label">'+escHtml(mf.label)+(mf.pflicht?' *':'')+'</div>'
+              +'<div class="chk-mf-row">'
+              +'<input class="chk-mf-input" id="bmf_'+escHtml(ntKey)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(val)+'"'+dis+(mf.pflicht?' data-pflicht="1"':'')+' data-mfid="'+escHtml(ntKey)+'">'
+              +'<span class="chk-mf-einheit">'+escHtml(mf.einheit)+'</span>'
+              +'</div></div>';
+          });
+          html+='</div></div>';
         });
-        html+='</div></div>';
       });
     }
   });
@@ -3720,21 +3874,24 @@ function generateProtokoll(slug,year,qi){
   var messungen=st.messungen||{};
   var textfelder=st.textfelder||{};
   var checked=st.checked||{};
+  var zentralen=(anl&&anl.weitereZentralen&&anl.weitereZentralen.length)?[anl].concat(anl.weitereZentralen):[];
+  var curZ=anl, PRE='';
   var ringleitungen=(anl&&anl.ringleitungen)||[];
   var netzteile=(anl&&anl.netzteile)||[];
   var meldegruppen=(anl&&anl.meldegruppen)||[];
   // 24V-Anlage: Flex ES (Esser) und alle Telenot-Anlagen → Akku 1+2 Summen-Spalte
-  var is24V=(function(){
-    if(!anl)return false;
-    if(anl.hersteller==='Telenot')return true;
-    if(anl.hersteller==='Esser'&&anl.typ==='Flex ES')return true;
+  function calc24V(z){
+    if(!z)return false;
+    if(z.hersteller==='Telenot')return true;
+    if(z.hersteller==='Esser'&&z.typ==='Flex ES')return true;
     return false;
-  })();
+  }
+  var is24V=calc24V(anl);
   var qNames=['Q1','Q2','Q3','Q4'];
   var qMonths=['Januar – März','April – Juni','Juli – September','Oktober – Dezember'];
 
   function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function v(key){var x=messungen[key];return(x!==undefined&&x!=='')?String(x):'';}
+  function v(key){var x=messungen[(key.indexOf('wg_')===0?'':PRE)+key];return(x!==undefined&&x!=='')?String(x):'';}
   function vDisp(key,einheit){var x=v(key);return x?(esc(x)+' '+esc(einheit)):'–';}
   function tf(key){return esc(textfelder[key]||'');}
   function chk(sid,pid){return checked[sid+'_'+pid]?'✓':'☐';}
@@ -3819,8 +3976,9 @@ function generateProtokoll(slug,year,qi){
 
   // ── Objektblock ──────────────────────────────────────────────────────
   function objektBlock(){
-    var anlType=(anl&&anl.typ)?esc(anl.hersteller||'')+(anl.typ?' '+esc(anl.typ):''):esc((anl&&anl.hersteller)||'–');
-    var anlNr=anl&&anl.zentraleNr?'Nr. '+esc(String(anl.zentraleNr)):'';
+    var anlType=(curZ&&curZ.typ)?esc(curZ.hersteller||'')+(curZ.typ?' '+esc(curZ.typ):''):esc((curZ&&curZ.hersteller)||'–');
+    var anlNr=curZ&&curZ.zentraleNr?'Nr. '+esc(String(curZ.zentraleNr)):'';
+    var zLbl=(zentralen.length>1)?' – Zentrale '+(zentralen.indexOf(curZ)+1):'';
     return '<div class="obj">'
       +'<div class="obj-row"><div class="obj-lbl">Objekt</div><div class="obj-val">'+esc(kunde.objekt||kunde.ort||'')+(kunde.zusatz?' – '+esc(kunde.zusatz):'')+'</div></div>'
       +(kunde.anschrift?'<div class="obj-row"><div class="obj-lbl">Anschrift</div><div class="obj-val">'+esc(kunde.anschrift)+'</div></div>':'')
@@ -3829,7 +3987,7 @@ function generateProtokoll(slug,year,qi){
       +'<div class="obj-cell"><div class="obj-lbl">Datum</div><div class="obj-val">'+esc(dateStr)+'</div></div>'
       +'</div>'
       +'<div class="obj-row obj-row2">'
-      +'<div class="obj-cell"><div class="obj-lbl">BMZ / Anlage</div><div class="obj-val">'+anlType+(anlNr?' &nbsp;'+anlNr:'')+'</div></div>'
+      +'<div class="obj-cell"><div class="obj-lbl">BMZ / Anlage'+zLbl+'</div><div class="obj-val">'+anlType+(anlNr?' &nbsp;'+anlNr:'')+'</div></div>'
       +'<div class="obj-cell"><div class="obj-lbl">Monteur</div><div class="obj-val">'+esc(monteur)+'</div></div>'
       +'</div>'
       +'</div>';
@@ -4060,43 +4218,72 @@ function generateProtokoll(slug,year,qi){
   }
 
   // ── Seitenaufbau ─────────────────────────────────────────────────────
-  // Seite 1: Objektblock, Akkus, Geräteprüfung, Wählgerät, Prüfabschluss, Unterschriften
-  // Seite 2+: Meldegruppen (22 pro Seite)
+  // Seite 1: Objektblock, Akkus, Geräteprüfung, Prüfabschluss, Unterschriften
+  // Danach Meldegruppen (36 pro Seite); weitere Zentralen folgen als eigene Seiten
   var MG_PRO_SEITE=36;
+  var MG_ERSTE_SEITE_EXTRA=18;
+  function chunk(arr,first,rest){
+    var out=[],i=0,n=first;
+    while(i<arr.length){out.push(arr.slice(i,i+n));i+=n;n=rest;}
+    return out;
+  }
   var mgSeiten=[];
   if(meldegruppen.length){
     for(var i=0;i<meldegruppen.length;i+=MG_PRO_SEITE){
       mgSeiten.push(meldegruppen.slice(i,i+MG_PRO_SEITE));
     }
   }
-  var hatMeldegruppen=mgSeiten.length>0;
-  var gesamtSeiten=1+mgSeiten.length;
-
-  // Seite 1: Stammdaten + Akkuspannung BMZ + Geräteprüfung + Prüfabschluss
-  var p1='<div class="page">'
-    +pageHeader(1,gesamtSeiten)
-    +objektBlock()
-    +akkuTabelle()
-    +geraetepruefung()
-    +'<h3>Prüfabschluss</h3>'
-    +'<div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+tf('bemerkungen')+'</div>'
-    +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+tf('maengel')+'</div>'
-    +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+tf('material')+'</div>'
-    +unterschriften()
-    +'</div>';
-
-  // Seite 2+: Meldegruppen; letzte MG-Seite auch Wählgerät
-  var extraSeiten='';
-  for(var s=0;s<mgSeiten.length;s++){
-    var istLetzte=s===mgSeiten.length-1;
-    extraSeiten+='<div class="page">'
-      +pageHeader(2+s,gesamtSeiten)
+  var mehrere=zentralen.length>1;
+  // Seitenliste: Funktionen, die HTML liefern (Nummerierung folgt danach)
+  var seiten=[];
+  seiten.push(function(nr,ges){
+    curZ=anl;PRE='';is24V=calc24V(anl);ringleitungen=(anl&&anl.ringleitungen)||[];
+    return '<div class="page">'
+      +pageHeader(nr,ges)
       +objektBlock()
-      +meldegruppenTabelle(mgSeiten[s],s===0?null:'Meldegruppen (Fortsetzung)')
-      +(istLetzte?waehlgeraetTabelle():'')
-      +(istLetzte?unterschriften():'')
+      +akkuTabelle()
+      +geraetepruefung()
+      +'<h3>Prüfabschluss</h3>'
+      +'<div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+tf('bemerkungen')+'</div>'
+      +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+tf('maengel')+'</div>'
+      +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+tf('material')+'</div>'
+      +unterschriften()
       +'</div>';
-  }
+  });
+  mgSeiten.forEach(function(mgs,s){
+    var istLetzte=s===mgSeiten.length-1&&!mehrere;
+    seiten.push(function(nr,ges){
+      curZ=anl;PRE='';
+      return '<div class="page">'
+        +pageHeader(nr,ges)
+        +objektBlock()
+        +meldegruppenTabelle(mgs,s===0?null:'Meldegruppen (Fortsetzung)')
+        +(istLetzte?waehlgeraetTabelle():'')
+        +(istLetzte?unterschriften():'')
+        +'</div>';
+    });
+  });
+  // Weitere Zentralen: je eine Seite mit Akkuspannung/Ringleitungen + Meldegruppen
+  zentralen.forEach(function(z,zi){
+    if(zi===0)return;
+    var pre='z'+(zi+1)+'_';
+    var chunks=chunk(z.meldegruppen||[],MG_ERSTE_SEITE_EXTRA,MG_PRO_SEITE);
+    if(!chunks.length)chunks=[[]];
+    chunks.forEach(function(mgs,ci){
+      var letzteSeite=(zi===zentralen.length-1)&&(ci===chunks.length-1);
+      seiten.push(function(nr,ges){
+        curZ=z;PRE=pre;is24V=calc24V(z);ringleitungen=z.ringleitungen||[];
+        var h2='<div class="page">'+pageHeader(nr,ges)+objektBlock();
+        if(ci===0)h2+=akkuTabelle();
+        h2+=meldegruppenTabelle(mgs,ci===0?'Prüfung der Meldegruppen – Zentrale '+(zi+1):'Meldegruppen Zentrale '+(zi+1)+' (Fortsetzung)');
+        if(letzteSeite){PRE='';curZ=anl;h2+=waehlgeraetTabelle()+unterschriften();}
+        return h2+'</div>';
+      });
+    });
+  });
+  var gesamtSeiten=seiten.length;
+  var p1='';
+  var extraSeiten=seiten.map(function(f,i){return f(i+1,gesamtSeiten);}).join('');
   var seite2='';
 
   var html='<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">'
