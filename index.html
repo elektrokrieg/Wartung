@@ -2172,6 +2172,11 @@ function openChecklist(slug,gw,srcQ){
     });
     return;
   }
+  if(gw==='EMA'){
+    if(getEmaAnlagen(slug)){openEmaChecklist(slug,gw,resolvedQ);return;}
+    loadEmaAnlagen(slug).then(function(a){if(a)openEmaChecklist(slug,gw,resolvedQ);else _openSimpleChecklist(slug,gw,resolvedQ);});
+    return;
+  }
   _openSimpleChecklist(slug,gw,resolvedQ);
 }
 function _openSimpleChecklist(slug,gw,srcQ){
@@ -2346,7 +2351,8 @@ document.getElementById('markDoneBtn').addEventListener('click',function(){
     document.getElementById('markUndoneBtn').hidden=false;
     document.getElementById('checkItems').querySelectorAll('input[type=checkbox]').forEach(function(cb){cb.disabled=true;});
     document.getElementById('checkItems').querySelectorAll('.chk-mf-input,.chk-textfeld').forEach(function(inp){inp.disabled=true;});
-    toast('✓ BMA-Wartung als erledigt markiert.','ok');
+    if(m.gw!=='BMA')autoFillNextFaelligkeit(m.slug,m.gw,m.year,m.qi,new Date().getMonth()+1);
+    toast('✓ '+m.gw+'-Wartung als erledigt markiert.','ok');
     return;
   }
   var items=(CHECKLISTS[m.gw]||[]).map(function(){return true;});
@@ -2575,6 +2581,432 @@ function getBmaTemplate(slug){
   return BMA_CHKLST_CACHE[a.checkliste]||null;
 }
 
+function protokollCss(){
+  var css='*{box-sizing:border-box;}'
+    +'body{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;margin:0;padding:0;color:#000;background:#fff;}'
+    +'@page{size:A4 portrait;margin:12mm 12mm 15mm 18mm;}'
+    +'.page{width:174mm;margin:0 auto;padding:0;}'
+    +'@media screen{.page{padding:10mm 14mm;box-shadow:0 2px 12px rgba(0,0,0,.15);min-height:270mm;margin:8mm auto;}}'
+    +'@media print{.no-print{display:none!important;}.page{page-break-after:always;}}'
+    // Briefkopf
+    +'.bk{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c00;padding-bottom:5pt;margin-bottom:7pt;}'
+    +'.bk-left{line-height:1.35;}'
+    +'.bk-firma{font-size:13pt;font-weight:900;letter-spacing:.03em;color:#c00;text-transform:uppercase;}'
+    +'.bk-name{font-size:9pt;font-weight:700;}'
+    +'.bk-adr{font-size:7.5pt;color:#555;}'
+    +'.bk-right{text-align:right;}'
+    +'.bk-title{font-size:12pt;font-weight:700;border:1.5px solid #c00;padding:3pt 10pt;color:#c00;white-space:nowrap;}'
+    +'.bk-datum{font-size:8pt;color:#555;margin-top:3pt;}'
+    // Objektblock
+    +'.obj{border:1px solid #bbb;margin-bottom:6pt;}'
+    +'.obj-row{display:flex;border-bottom:1px solid #ddd;}'
+    +'.obj-row:last-child{border-bottom:none;}'
+    +'.obj-lbl{background:#f0f0f0;font-weight:700;font-size:8.5pt;padding:3pt 6pt;min-width:28mm;border-right:1px solid #ccc;}'
+    +'.obj-val{padding:3pt 6pt;font-size:8.5pt;}'
+    +'.obj-row2{display:grid;grid-template-columns:1fr 1fr;}'
+    +'.obj-row2 .obj-lbl{border-right:1px solid #ccc;}'
+    +'.obj-row2 .obj-cell{display:flex;border-bottom:none;}'
+    +'.obj-row2 .obj-cell+.obj-cell{border-left:1px solid #ccc;}'
+    // Sektionsüberschrift
+    +'h3{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:#222;color:#fff;padding:2pt 6pt;margin:7pt 0 0;}'
+    // Allgemeine Tabelle
+    +'table{width:100%;border-collapse:collapse;font-size:8.5pt;}'
+    +'th{background:#ddd;font-weight:700;padding:2.5pt 5pt;border:1px solid #aaa;text-align:left;font-size:8pt;}'
+    +'td{padding:2.5pt 5pt;border:1px solid #ccc;vertical-align:middle;}'
+    +'td.c{text-align:center;}'
+    +'td.r{text-align:right;}'
+    +'td.b{font-weight:700;}'
+    +'tr.grau td{background:#f5f5f5;}'
+    +'tr.sub td{font-style:italic;color:#444;background:#fafafa;}'
+    // Akkuspannung-Tabelle
+    +'.akku-th{background:#444;color:#fff;text-align:center;font-size:8pt;}'
+    +'.akku-lbl{background:#f0f0f0;font-weight:700;}'
+    // Meldegruppen
+    +'.mg-nr{font-weight:700;white-space:nowrap;}'
+    +'.io{color:#1a7a1a;font-weight:700;text-align:center;}'
+    +'.kein{color:#aaa;text-align:center;}'
+    // Prüfliste / Geräteprüfung
+    +'.pruef-table td.lbl{font-weight:700;background:#f8f8f8;}'
+    +'.pruef-table td.io-cell{color:#1a7a1a;font-weight:700;text-align:center;width:20mm;}'
+    +'.pruef-table td.maengel-cell{color:#c00;font-size:8pt;width:40mm;}'
+    // Notizfeld
+    +'.notiz{border:1px solid #ccc;padding:4pt 6pt;min-height:14pt;font-size:8.5pt;white-space:pre-wrap;}'
+    +'.notiz-lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;color:#555;margin:5pt 0 1pt;}'
+    // Unterschriften
+    +'.sign{display:grid;grid-template-columns:1fr 1fr;gap:16pt;margin-top:28pt;}'
+    +'.sign-box{border-top:1.5px solid #555;padding-top:3pt;font-size:8pt;color:#555;}'
+    +'.sign-name{font-weight:700;color:#000;margin-bottom:18pt;}'
+    // Druck-Button
+    +'.print-btn{position:fixed;top:10px;right:10px;background:#c00;color:#fff;border:none;padding:7px 16px;border-radius:5px;cursor:pointer;font-size:10pt;font-weight:700;z-index:999;box-shadow:0 2px 8px rgba(0,0,0,.3);}';
+  return css;
+}
+
+// ══ EMA (Einbruchmeldeanlagen) ═══════════════════════════════
+var EMA_ANL_LS='wart_ema_anl_v1';
+var EMA_ANLAGEN_CACHE={};
+try{EMA_ANLAGEN_CACHE=JSON.parse(localStorage.getItem(EMA_ANL_LS)||'{}');}catch(e){}
+var _anlMode='BMA';
+var EMA_TYPEN={
+  'Honeywell':{
+    'MB Classic':{typen:['MB12','MB24','MB48','MB100','MB256'],versionen:(function(){var a=[];for(var i=1;i<=18;i++)a.push((i<10?'0':'')+i+'.xx');return a;})()},
+    'MB Secure':{typen:['MB 1000','MB 2000','MB 3000','MB 4000','MB 5000','MB 6000'],versionen:['3.x','4.0x','4.2x-4.3x','4.4x-4.5x','4.6x-4.7x','4.8x-4.9x','5.x','6.x','7.x','8.x','9.x','10.x','11.x','12.0x-12.1x','12.2x-12.3x','12.4x-12.9x']}
+  },
+  'Telenot':{'':{typen:['Hiplex','Complex'],versionen:[]}}
+};
+function getEmaAnlagen(slug){return EMA_ANLAGEN_CACHE[slug]||null;}
+function saveEmaCache(){try{localStorage.setItem(EMA_ANL_LS,JSON.stringify(EMA_ANLAGEN_CACHE));}catch(e){}}
+function loadEmaAnlagen(slug){
+  if(!ghIsConfigured())return Promise.resolve(null);
+  return ghGetFile('wartung/anlagen-ema/'+slug+'.json').then(function(res){
+    if(!res)return null;
+    EMA_ANLAGEN_CACHE[slug]=res.payload;saveEmaCache();
+    return res.payload;
+  }).catch(function(){return null;});
+}
+function emaBusLabel(b){return 'Bus '+b.bus+(b.name?' '+b.name:'');}
+function emaBusKey(b){return String(b.bus)+String(b.name||'').replace(/[^A-Za-z0-9]/g,'');}
+function emaAnlName(a){return [a.hersteller,a.serie,a.typ].filter(Boolean).join(' ');}
+
+function openEmaDetail(slug){
+  _anlMode='EMA';_currentAnlSlug=slug;
+  var kunde=KUNDEN.find(function(x){return x.id===slug;});
+  if(!kunde)return;
+  document.getElementById('anlagenDetailTitle').textContent='EMA · '+kunde.ort+' – '+kunde.objekt+(kunde.zusatz?' ('+kunde.zusatz+')':'');
+  var anl=getEmaAnlagen(slug);
+  function show(a){
+    document.getElementById('anlagenDetailBody').innerHTML=a?buildEmaDetailHtml(a):'<div style="color:var(--muted);text-align:center;padding:2rem;">Noch keine EMA-Anlagendaten hinterlegt.<br>Mit „Bearbeiten“ anlegen.</div>';
+  }
+  show(anl);
+  document.getElementById('anlagenProtokollBtn').onclick=function(){openLetztesProtokoll(slug,'EMA');};
+  document.getElementById('anlagenDetailModal').hidden=false;
+  document.body.style.overflow='hidden';
+  if(!anl)loadEmaAnlagen(slug).then(function(a){if(a&&_anlMode==='EMA'&&_currentAnlSlug===slug)show(a);});
+}
+function buildEmaDetailHtml(a){
+  function af(l,v){return '<div class="anl-field"><div class="anl-field-label">'+escHtml(l)+'</div><div class="anl-field-value'+(v?'':' empty')+'">'+escHtml(v||'–')+'</div></div>';}
+  var h='<div class="anl-section"><div class="anl-section-title">Stammdaten</div><div class="anl-grid">';
+  h+=af('Hersteller',a.hersteller)+af('Serie',a.serie)+af('Typ',a.typ)+af('Version',a.version);
+  h+='</div></div>';
+  if((a.akkus||[]).length){
+    h+='<div class="anl-section"><div class="anl-section-title">Akkus</div><table class="anl-table"><thead><tr><th>#</th><th>Typ</th><th>Kapazität</th><th>Einbaudatum</th></tr></thead><tbody>';
+    a.akkus.forEach(function(k,i){h+='<tr><td>'+(i+1)+'</td><td>'+escHtml(k.typ||'–')+'</td><td>'+escHtml(k.kapazitaet||'–')+'</td><td>'+escHtml(k.einbau||'–')+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  if((a.bus||[]).length){
+    h+='<div class="anl-section"><div class="anl-section-title">Bus-Anschlüsse</div><table class="anl-table"><thead><tr><th>Anschluss</th></tr></thead><tbody>';
+    a.bus.forEach(function(b){h+='<tr><td>'+escHtml(emaBusLabel(b))+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  h+='<div class="anl-section"><div class="anl-section-title">Meldegruppen'+((a.meldegruppen||[]).length?' ('+a.meldegruppen.length+')':'')+'</div>';
+  if((a.meldegruppen||[]).length){
+    h+='<table class="anl-table"><thead><tr><th>Nr.</th><th>Bezeichnung</th><th>Teilnehmer</th></tr></thead><tbody>';
+    a.meldegruppen.forEach(function(m){h+='<tr><td>'+escHtml(String(m.nr))+'</td><td>'+escHtml(m.bezeichnung||'')+'</td><td>'+escHtml(m.teilnehmer!=null&&m.teilnehmer!==''?String(m.teilnehmer):'–')+'</td></tr>';});
+    h+='</tbody></table>';
+  }else h+='<div style="color:var(--muted);padding:.5rem 0;font-size:.9em;">Noch keine Meldegruppen hinterlegt.</div>';
+  return h+'</div>';
+}
+
+function emaAkkuRow(ak){
+  ak=ak||{};
+  return '<div class="anl-edit-list-item">'
+    +'<input type="text" placeholder="Typ z.B. 12V 7Ah" value="'+escHtml(ak.typ||'')+'" data-akku-typ="1">'
+    +'<input type="text" placeholder="Kapaz. z.B. 7Ah" value="'+escHtml(ak.kapazitaet||'')+'" data-akku-kap="1" style="max-width:90px;">'
+    +'<input type="month" value="'+escHtml(ak.einbau||'')+'" data-akku-einbau="1" style="max-width:130px;">'
+    +'<button class="anl-remove-btn" onclick="removeListItem(this.parentElement)">✕</button></div>';
+}
+function emaBusRow(b){
+  b=b||{bus:1};
+  return '<div class="anl-edit-list-item">'
+    +'<select data-bus-nr="1" style="max-width:90px;"><option value="1"'+(String(b.bus)==='1'?' selected':'')+'>Bus 1</option><option value="2"'+(String(b.bus)==='2'?' selected':'')+'>Bus 2</option></select>'
+    +'<input type="text" placeholder="Bezeichnung z.B. A, B, AWUG" value="'+escHtml(b.name||'')+'" data-bus-name="1">'
+    +'<button class="anl-remove-btn" onclick="removeListItem(this.parentElement)">✕</button></div>';
+}
+function emaMgRow(m){
+  m=m||{};
+  return '<div class="anl-edit-list-item">'
+    +'<input type="text" placeholder="Nr." value="'+escHtml(m.nr!=null?String(m.nr):'')+'" data-emg-nr="1" style="max-width:70px;">'
+    +'<input type="text" placeholder="Bezeichnung" value="'+escHtml(m.bezeichnung||'')+'" data-emg-bez="1">'
+    +'<input type="number" placeholder="Teiln." value="'+escHtml(m.teilnehmer!=null?String(m.teilnehmer):'')+'" data-emg-tn="1" style="max-width:80px;">'
+    +'<button class="anl-remove-btn" onclick="removeListItem(this.parentElement)">✕</button></div>';
+}
+function emaAdd(listId,kind){
+  var list=document.getElementById(listId);
+  var d=document.createElement('div');
+  d.innerHTML=kind==='akku'?emaAkkuRow():kind==='bus'?emaBusRow():emaMgRow();
+  list.appendChild(d.firstChild);
+}
+function emaOpts(arr,cur,empty){
+  var h=empty?'<option value="">–</option>':'';
+  arr.forEach(function(x){h+='<option value="'+escHtml(x)+'"'+(cur===x?' selected':'')+'>'+escHtml(x)+'</option>';});
+  return h;
+}
+function buildEmaEditForm(slug,a){
+  a=a||{};
+  var h='<div class="anl-edit-form">';
+  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Zuordnung</div><div class="anl-edit-row"><label>Kunde</label><select id="emaKunde">';
+  KUNDEN.forEach(function(k){h+='<option value="'+escHtml(k.id)+'"'+(k.id===slug?' selected':'')+'>'+escHtml(k.ort+' – '+k.objekt+(k.zusatz?' ('+k.zusatz+')':''))+'</option>';});
+  h+='</select></div></div>';
+  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Anlage</div>';
+  var hst=a.hersteller||'Honeywell';
+  h+='<div class="anl-edit-row"><label>Hersteller</label><select id="emaHersteller" onchange="emaUpdSel(1)">'+emaOpts(Object.keys(EMA_TYPEN),hst)+'</select></div>';
+  h+='<div class="anl-edit-row" id="emaSerieRow"><label>Serie</label><select id="emaSerie" onchange="emaUpdSel(2)"></select></div>';
+  h+='<div class="anl-edit-row"><label>Typ / Modell</label><select id="emaTyp"></select></div>';
+  h+='<div class="anl-edit-row" id="emaVersionRow"><label>Version</label><select id="emaVersion"></select></div>';
+  h+='</div>';
+  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Akkus</div><div id="emaAkkuList">';
+  (a.akkus||[]).forEach(function(k){h+=emaAkkuRow(k);});
+  h+='</div><button class="anl-add-btn" onclick="emaAdd(\'emaAkkuList\',\'akku\')">+ Akku hinzufügen</button></div>';
+  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Bus-Anschlüsse</div><div id="emaBusList">';
+  (a.bus||[]).forEach(function(b){h+=emaBusRow(b);});
+  h+='</div><button class="anl-add-btn" onclick="emaAdd(\'emaBusList\',\'bus\')">+ Bus-Anschluss hinzufügen</button></div>';
+  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Meldegruppen</div><div id="emaMgList">';
+  (a.meldegruppen||[]).forEach(function(m){h+=emaMgRow(m);});
+  h+='</div><button class="anl-add-btn" onclick="emaAdd(\'emaMgList\',\'mg\')">+ Meldegruppe hinzufügen</button></div>';
+  h+='</div>';
+  return h;
+}
+// level 0=init, 1=Hersteller geändert, 2=Serie geändert
+function emaUpdSel(level,init){
+  var hst=document.getElementById('emaHersteller').value;
+  var serSel=document.getElementById('emaSerie');
+  var cur=init||{};
+  if(level<=1){
+    var serien=Object.keys(EMA_TYPEN[hst]).filter(Boolean);
+    serSel.innerHTML=emaOpts(serien,cur.serie||'');
+    document.getElementById('emaSerieRow').style.display=serien.length?'':'none';
+  }
+  var serie=serSel.value||'';
+  var def=EMA_TYPEN[hst][serie]||EMA_TYPEN[hst][''];
+  if(!def)return;
+  document.getElementById('emaTyp').innerHTML=emaOpts(def.typen,cur.typ||'');
+  var vs=document.getElementById('emaVersion');
+  vs.innerHTML=emaOpts(def.versionen,cur.version||'',true);
+  document.getElementById('emaVersionRow').style.display=def.versionen.length?'':'none';
+}
+function openEmaEditModal(slug){
+  _anlEditMode='EMA';_currentAnlSlug=slug||'';
+  var a=slug?getEmaAnlagen(slug):null;
+  document.getElementById('anlEditTitle').textContent=a?'EMA-Anlagendaten bearbeiten':'EMA-Anlage anlegen';
+  document.getElementById('anlEditBody').innerHTML=buildEmaEditForm(slug,a);
+  emaUpdSel(1,a||{});
+  document.getElementById('anlEditModal').hidden=false;
+  document.body.style.overflow='hidden';
+}
+function saveEmaEdit(){
+  var slug=document.getElementById('emaKunde').value;
+  if(!slug){showToast('Kein Kunde ausgewählt.');return;}
+  var orig=_currentAnlSlug;
+  function gv(id){var e=document.getElementById(id);return e&&e.parentElement.style.display!=='none'?e.value.trim():'';}
+  var a={slug:slug,hersteller:gv('emaHersteller'),serie:gv('emaSerie'),typ:gv('emaTyp'),version:gv('emaVersion'),akkus:[],bus:[],meldegruppen:[]};
+  document.querySelectorAll('#emaAkkuList .anl-edit-list-item').forEach(function(el){
+    var t=el.querySelector('[data-akku-typ]').value.trim();if(!t)return;
+    a.akkus.push({typ:t,kapazitaet:el.querySelector('[data-akku-kap]').value.trim(),einbau:el.querySelector('[data-akku-einbau]').value.trim()});
+  });
+  document.querySelectorAll('#emaBusList .anl-edit-list-item').forEach(function(el){
+    var n=el.querySelector('[data-bus-name]').value.trim();
+    a.bus.push({bus:parseInt(el.querySelector('[data-bus-nr]').value,10)||1,name:n});
+  });
+  document.querySelectorAll('#emaMgList .anl-edit-list-item').forEach(function(el){
+    var nr=el.querySelector('[data-emg-nr]').value.trim();if(!nr)return;
+    var tn=parseInt(el.querySelector('[data-emg-tn]').value,10);
+    a.meldegruppen.push({nr:/^\d+$/.test(nr)?parseInt(nr,10):nr,bezeichnung:el.querySelector('[data-emg-bez]').value.trim(),teilnehmer:isNaN(tn)?null:tn});
+  });
+  EMA_ANLAGEN_CACHE[slug]=a;
+  if(orig&&orig!==slug)delete EMA_ANLAGEN_CACHE[orig];
+  saveEmaCache();
+  var path='wartung/anlagen-ema/'+slug+'.json';
+  try{
+    ghGetFile(path).then(function(res){return ghPutFile(path,a,'EMA-Anlagendaten '+slug,res&&res.sha?res.sha:null);})
+      .then(function(){showToast('✓ EMA-Anlagendaten gespeichert & hochgeladen.');})
+      .catch(function(){showToast('✓ Lokal gespeichert (GitHub-Sync fehlgeschlagen).');});
+  }catch(e){showToast('✓ Lokal gespeichert.');}
+  document.getElementById('anlEditModal').hidden=true;
+  document.body.style.overflow='';
+  _anlEditMode='BMA';
+  openEmaDetail(slug);
+  renderAnlagenTab();
+}
+
+// ── EMA Checkliste ──
+var EMA_GERAETE=[
+  ['ansteuer','Ansteuereinrichtungen'],['stoermeld','Störmeldeübertragung'],['schalt','Schalteinrichtungen'],
+  ['akustisch','Akustische Signalgeber'],['optisch','Optische Signalgeber'],['anzeige','Anzeige-/Bedienteile'],
+  ['akkuzustand','Akkuzustand'],['zwang','Zwangsläufigkeit'],['sicht','Sichtprüfung']
+];
+function emaAkkuAnzahl(a){return Math.max(1,(a.akkus||[]).length);}
+function renderEmaCheckItems(anl,st,isDone){
+  var checked=st.checked||{},m=st.messungen||{},tf=st.textfelder||{};
+  var dis=isDone?' disabled':'';
+  function mf(key,label,einheit){
+    return '<div class="chk-mf-item"><div class="chk-mf-label">'+escHtml(label)+'</div><div class="chk-mf-row">'
+      +'<input class="chk-mf-input" id="bmf_'+escHtml(key)+'" type="number" step="0.01" placeholder="–" value="'+escHtml(m[key]||'')+'"'+dis+' data-mfid="'+escHtml(key)+'">'
+      +'<span class="chk-mf-einheit">'+escHtml(einheit)+'</span></div></div>';
+  }
+  function cb(pid,text){
+    var c=!!checked[pid];
+    return '<div class="check-item'+(c?' checked':'')+'" data-bma-pid="'+escHtml(pid)+'"><input type="checkbox" id="bci_'+escHtml(pid)+'"'+(c?' checked':'')+dis+'><label for="bci_'+escHtml(pid)+'">'+escHtml(text)+'</label></div>';
+  }
+  var h='';
+  if(!anl)return '<div class="check-item"><span style="color:var(--muted);">Keine EMA-Anlagendaten hinterlegt.</span></div>';
+  if((anl.bus||[]).length){
+    h+='<div class="chk-section-title">Bus-Spannungen</div>';
+    anl.bus.forEach(function(b){
+      var k=emaBusKey(b);
+      h+=cb('ema_bus_'+k,emaBusLabel(b)+' – beschaltet')
+        +'<div class="chk-messfeld-group"><div class="chk-mf-grid">'+mf('bus_'+k,emaBusLabel(b)+' Spannung','V')+'</div></div>';
+    });
+  }
+  h+='<div class="chk-section-title">Akkuspannung</div><div class="chk-messfeld-group"><div class="chk-mf-grid">';
+  for(var i=1;i<=emaAkkuAnzahl(anl);i++){
+    h+=mf('akku'+i+'_erh','Akku '+i+' Erhaltungsladung','V')+mf('akku'+i+'_30min','Akku '+i+' nach 30 min Entladung','V');
+  }
+  h+=mf('strom_ruhe','Entladestrom bei Netzausfall','A')+mf('strom_alarm','Entladestrom Netzausfall + Alarm','A')
+    +mf('plus_erde','+Ub gegen Erde','V')+mf('minus_erde','−Ub gegen Erde','V')+'</div></div>';
+  h+=cb('ema_erdschluss','Erdschlussprüfung i.O.');
+  h+='<div class="chk-section-title">Meldegruppen</div>'+cb('ema_mg_alle','Alle Meldegruppen ausgelöst – i.O.'+((anl.meldegruppen||[]).length?' ('+anl.meldegruppen.length+')':''));
+  h+='<div class="chk-section-title">Geräteprüfung</div>';
+  EMA_GERAETE.forEach(function(g){h+=cb('ema_ger_'+g[0],g[1]+' – in Ordnung');});
+  h+='<div class="chk-section-title">Abschluss</div>'
+    +'<textarea class="chk-textfeld" id="btf_bemerkungen" placeholder="Bemerkungen…"'+dis+'>'+escHtml(tf.bemerkungen||'')+'</textarea>'
+    +'<textarea class="chk-textfeld" id="btf_material" placeholder="Verwendetes Material…"'+dis+'>'+escHtml(tf.material||'')+'</textarea>';
+  return h;
+}
+function openEmaChecklist(slug,gw,srcQ){
+  var kunde=KUNDEN.find(function(k){return k.id===slug;});
+  if(!kunde)return;
+  var q=(srcQ!==undefined&&!isNaN(srcQ))?srcQ:state.quarter;
+  state.modal={slug:slug,gw:gw,year:state.year,qi:q,bma:true};
+  var anl=getEmaAnlagen(slug);
+  var st=getGWStatus(slug,state.year,q,gw);
+  document.getElementById('modalTitle').textContent='EMA-Wartung · '+kunde.ort+' – '+kunde.objekt+(kunde.zusatz?' ('+kunde.zusatz+')':'');
+  document.getElementById('warnBanner').hidden=true;
+  document.getElementById('doneBanner').hidden=!st.done;
+  document.getElementById('markDoneBtn').hidden=st.done;
+  document.getElementById('markUndoneBtn').hidden=!st.done;
+  document.getElementById('bmaProtokollBtn').hidden=false;
+  document.getElementById('bmaProtokollBtn').onclick=function(){generateEmaProtokoll(slug,state.year,q);};
+  var ad=getAnlagen(slug,gw);
+  document.getElementById('btnHinweise').classList.toggle('has-content',!!(ad.hinweise&&ad.hinweise.trim()));
+  document.getElementById('btnHinweise').onclick=function(){openAnlagenPopup(slug,gw,'hinweise');};
+  document.getElementById('btnInformationen').classList.remove('has-content');
+  document.getElementById('btnInformationen').onclick=function(){openInfoPopup(slug,gw,q>0?state.year:state.year-1,q>0?q-1:3,[]);};
+  document.getElementById('checkItems').innerHTML=renderEmaCheckItems(anl,st,st.done);
+  bindBmaEvents(slug,gw,q,null,anl);
+  setupVormerk(slug,gw,q);
+  initMaengelField();
+  document.getElementById('checkModal').hidden=false;
+  document.body.style.overflow='hidden';
+  pullAndMerge(slug).then(function(){refreshBmaFields(getGWStatus(slug,state.year,q,gw));});
+}
+
+// ── EMA Protokoll ──
+function generateEmaProtokoll(slug,year,qi){
+  var kunde=KUNDEN.find(function(k){return k.id===slug;});
+  if(!kunde)return;
+  var anl=getEmaAnlagen(slug)||{akkus:[],bus:[],meldegruppen:[]};
+  var st=getGWStatus(slug,year,qi,'EMA');
+  var m=st.messungen||{},tf=st.textfelder||{},checked=st.checked||{};
+  var mg=MAENGEL[slug+'|EMA|'+year+'|'+qi];
+  var maengelTxt=(mg&&mg.text)||'';
+  function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function v(k){var x=m[k];return(x!==undefined&&x!=='')?String(x):'';}
+  var qNames=['Q1','Q2','Q3','Q4'],qMonths=['Januar – März','April – Juni','Juli – September','Oktober – Dezember'];
+  var t=new Date();
+  var dateStr=(t.getDate()<10?'0':'')+t.getDate()+'.'+(t.getMonth()<9?'0':'')+(t.getMonth()+1)+'.'+t.getFullYear();
+  var monteur=st.kollege||myName||'–';
+  var mgs=anl.meldegruppen||[];
+  var MG_P1=8,MG_PRO=36;
+  var mgP1=mgs.length<=MG_P1?mgs:[];
+  var mgRest=mgs.length<=MG_P1?[]:mgs;
+  var mgPages=[];for(var i=0;i<mgRest.length;i+=MG_PRO)mgPages.push(mgRest.slice(i,i+MG_PRO));
+  var gesamt=1+mgPages.length;
+
+  function head(n){
+    return '<div class="bk"><div class="bk-left"><div class="bk-firma">Elektro – Krieg</div><div class="bk-name">Nadine Krieg</div>'
+      +'<div class="bk-adr">98617 Meiningen, Landwehrstraße 2 &nbsp;|&nbsp; Tel. 03693/503633 &nbsp;|&nbsp; Fax 03693/43264</div></div>'
+      +'<div class="bk-right"><div class="bk-title">Wartungsprotokoll / EMA</div><div class="bk-datum">'+esc(dateStr)+(gesamt>1?' &nbsp; Blatt '+n+' / '+gesamt:'')+'</div></div></div>';
+  }
+  function obj(){
+    var nm=emaAnlName(anl);
+    return '<div class="obj">'
+      +'<div class="obj-row"><div class="obj-lbl">Objekt</div><div class="obj-val">'+esc(kunde.objekt||kunde.ort||'')+(kunde.zusatz?' – '+esc(kunde.zusatz):'')+'</div></div>'
+      +(kunde.anschrift?'<div class="obj-row"><div class="obj-lbl">Anschrift</div><div class="obj-val">'+esc(kunde.anschrift)+'</div></div>':'')
+      +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">Quartal / Jahr</div><div class="obj-val">'+qNames[qi]+' ('+qMonths[qi]+') / '+esc(String(year))+'</div></div>'
+      +'<div class="obj-cell"><div class="obj-lbl">Datum</div><div class="obj-val">'+esc(dateStr)+'</div></div></div>'
+      +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">EMZ / Anlage</div><div class="obj-val">'+esc(nm||'–')+(anl.version?' &nbsp;Version '+esc(anl.version):'')+'</div></div>'
+      +'<div class="obj-cell"><div class="obj-lbl">Monteur</div><div class="obj-val">'+esc(monteur)+'</div></div></div></div>';
+  }
+  function busTab(){
+    if(!(anl.bus||[]).length)return '';
+    var h='<h3>Bus-Spannungen</h3><table><thead><tr><th>Bus</th><th class="c" style="width:28mm;">Spannung in V</th><th class="c" style="width:24mm;">Beschaltet</th><th class="c" style="width:16mm;">i.O.</th></tr></thead><tbody>';
+    anl.bus.forEach(function(b,i){
+      var k=emaBusKey(b),bes=!!checked['ema_bus_'+k];
+      h+='<tr'+(i%2?' class="grau"':'')+'><td class="b">'+esc(emaBusLabel(b))+'</td><td class="c b">'+(v('bus_'+k)||'–')+'</td><td class="c">'+(bes?'ja':'nein')+'</td><td class="io">'+(bes?'i.O.':'')+'</td></tr>';
+    });
+    return h+'</tbody></table>';
+  }
+  function mgTab(list,titel){
+    if(!list.length)return '';
+    var h='<h3>'+titel+' ('+mgs.length+')</h3><table><thead><tr><th style="width:18mm;">Linie<br>Nummer</th><th>Linie / Bezeichnung</th><th class="c" style="width:20mm;">Teilnehmer</th><th class="c" style="width:14mm;">Ausl.<br>i.O.</th></tr></thead><tbody>';
+    var io=checked['ema_mg_alle']?'i.O.':'';
+    list.forEach(function(g,i){
+      h+='<tr'+(i%2?' class="grau"':'')+'><td class="mg-nr c">'+esc(String(g.nr))+'</td><td>'+esc(g.bezeichnung||'')+'</td><td class="c">'+(g.teilnehmer!=null&&g.teilnehmer!==''?esc(String(g.teilnehmer)):'–')+'</td><td class="io">'+io+'</td></tr>';
+    });
+    return h+'</tbody></table>';
+  }
+  function akkuTab(){
+    var n=emaAkkuAnzahl(anl),w=Math.floor(54/n);
+    var h='<h3>Akkuspannung</h3><table><thead><tr><th style="width:'+(100-w*n-14)+'%"></th>';
+    for(var i=1;i<=n;i++)h+='<th class="akku-th" style="width:'+w+'%">Akku '+i+'</th>';
+    h+='<th style="width:14%">Einheit</th></tr></thead><tbody>';
+    function row(lbl,fn,unit,grau,span){
+      var r='<tr'+(grau?' class="grau"':'')+'><td class="akku-lbl">'+lbl+'</td>';
+      if(span)r+='<td class="c b" colspan="'+n+'">'+span+'</td>';
+      else for(var i=1;i<=n;i++)r+='<td class="c b">'+fn(i)+'</td>';
+      return r+'<td class="c">'+unit+'</td></tr>';
+    }
+    h+=row('Bei Erhaltungsladung',function(i){return v('akku'+i+'_erh')||'–';},'V',true);
+    h+=row('Dauer der Entladung',null,'min',false,'30 min');
+    h+=row('Entladungsspannung nach 30 min',function(i){return v('akku'+i+'_30min')||'–';},'V',true);
+    h+=row('Entladestrom bei Netzausfall',null,'A',false,v('strom_ruhe')||'–');
+    h+=row('Entladestrom Netzausfall + Alarm',null,'A',true,v('strom_alarm')||'–');
+    // Überbrückungszeit
+    var cap=0;(anl.akkus||[]).forEach(function(k){var x=parseFloat(String(k.kapazitaet||'').replace(',','.'));if(!isNaN(x))cap+=x;});
+    var I=parseFloat(String(v('strom_ruhe')).replace(',','.'));
+    var ueb=(cap>0&&I>0)?(cap/I).toFixed(1)+' h':'–';
+    h+=row('Akkukapazität gesamt',null,'Ah',false,cap>0?String(cap):'–');
+    h+=row('Überbrückungszeit bei Netzausfall',null,'h',true,ueb);
+    h+='</tbody></table>';
+    h+='<table style="margin-top:3pt;"><tbody><tr><td class="akku-lbl" style="width:38%;background:#f0f0f0;font-weight:700;">Erdschlussmessung +Ub gegen Erde</td><td class="c b" style="width:20%">'+(v('plus_erde')||'–')+' V</td>'
+      +'<td class="akku-lbl" style="width:28%;background:#f0f0f0;font-weight:700;">−Ub gegen Erde</td><td class="c b" style="width:14%">'+(v('minus_erde')||'–')+' V</td></tr>'
+      +'<tr><td class="akku-lbl" style="background:#f0f0f0;font-weight:700;">Erdschlussprüfung</td><td colspan="3" class="c">'+(checked['ema_erdschluss']?'i.O.':'–')+'</td></tr></tbody></table>';
+    return h;
+  }
+  function geraete(){
+    var h='<h3>Geräteprüfung</h3><table class="pruef-table"><thead><tr><th>Prüfpunkt</th><th class="c" style="width:20mm;">In Ordnung</th><th style="width:50mm;">Festgestellte Mängel</th></tr></thead><tbody>';
+    EMA_GERAETE.forEach(function(g){h+='<tr><td class="lbl">'+esc(g[1])+'</td><td class="io-cell">'+(checked['ema_ger_'+g[0]]?'i.O.':'')+'</td><td class="maengel-cell"></td></tr>';});
+    var ein=(anl.akkus||[]).map(function(k){return k.einbau;}).filter(Boolean)[0]||'';
+    h+='<tr><td class="lbl">Akku-Einbaudatum</td><td class="c" colspan="2">'+(esc(ein)||'&nbsp;')+'</td></tr></tbody></table>';
+    return h;
+  }
+  function sign(){
+    return '<div class="sign"><div class="sign-box"><div class="sign-name">'+esc(monteur)+'</div>Prüfer / Monteur</div><div class="sign-box"><div class="sign-name">&nbsp;</div>Unterschrift Auftraggeber / Betreiber</div></div>';
+  }
+  var pages='<div class="page">'+head(1)+obj()+busTab()+mgTab(mgP1,'Prüfung der Meldegruppen')+akkuTab()+geraete()
+    +'<h3>Prüfabschluss</h3><div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+esc(tf.bemerkungen||'')+'</div>'
+    +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+esc(maengelTxt)+'</div>'
+    +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+esc(tf.material||'')+'</div>'
+    +(mgPages.length?'':sign())+'</div>';
+  mgPages.forEach(function(list,i){
+    pages+='<div class="page">'+head(2+i)+obj()+mgTab(list,i===0?'Prüfung der Meldegruppen':'Meldegruppen (Fortsetzung)')+(i===mgPages.length-1?sign():'')+'</div>';
+  });
+  var html='<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>EMA-Wartungsprotokoll – '+esc(kunde.objekt||slug)+'</title><style>'+protokollCss()+'</style></head><body>'
+    +'<button class="print-btn no-print" onclick="window.print()">🖨 Drucken</button>'+pages+'</body></html>';
+  var w=window.open('','_blank');
+  if(w){w.document.write(html);w.document.close();}
+  else toast('Popup blockiert – bitte Pop-ups erlauben.','err');
+}
+
 // ── ANLAGENDATEN TAB ─────────────────────────────────────────
 function renderAnlagenTab(){
   var q=document.getElementById('anlagenSearch').value.toLowerCase();
@@ -2595,8 +3027,8 @@ function renderAnlagenTab(){
       var sub=anl?(escHtml(anl.hersteller||'')+' '+escHtml(anl.typ||'')).trim():'';
       // Gewerk-Badges
       var gwBadges=gws.map(function(gw){
-        var hasD=(gw==='BMA'&&hasBmaData);
-        return '<span class="anl-gw-badge'+(hasD?' has-data':'')+(gw==='BMA'?' clickable':'')+'" data-gw="'+escHtml(gw)+'" data-slug="'+escHtml(k.id)+'">'+escHtml(gw)+(hasD?' ✓':'')+'</span>';
+        var hasD=(gw==='BMA'&&hasBmaData)||(gw==='EMA'&&!!EMA_ANLAGEN_CACHE[k.id]);
+        return '<span class="anl-gw-badge'+(hasD?' has-data':'')+((gw==='BMA'||gw==='EMA')?' clickable':'')+'" data-gw="'+escHtml(gw)+'" data-slug="'+escHtml(k.id)+'">'+escHtml(gw)+(hasD?' ✓':'')+'</span>';
       }).join('');
       html+='<div class="anl-kunde-row">'
         +'<div class="anl-kunde-row-info">'
@@ -2612,7 +3044,7 @@ function renderAnlagenTab(){
   document.getElementById('anlagenKundenList').querySelectorAll('.anl-gw-badge.clickable').forEach(function(badge){
     badge.addEventListener('click',function(e){
       e.stopPropagation();
-      openAnlagenDetail(badge.dataset.slug);
+      if(badge.dataset.gw==='EMA')openEmaDetail(badge.dataset.slug);else openAnlagenDetail(badge.dataset.slug);
     });
   });
   // Klick auf gesamte Zeile → BMA öffnen wenn vorhanden
@@ -2620,13 +3052,14 @@ function renderAnlagenTab(){
     row.addEventListener('click',function(){
       var bmaSlug=row.querySelector('.anl-gw-badge[data-gw="BMA"]');
       if(bmaSlug)openAnlagenDetail(bmaSlug.dataset.slug);
+      else{var em=row.querySelector('.anl-gw-badge[data-gw="EMA"]');if(em)openEmaDetail(em.dataset.slug);}
     });
   });
 }
 document.getElementById('anlagenSearch').addEventListener('input',renderAnlagenTab);
 
 function openAnlagenDetail(slug){
-  _currentAnlSlug=slug;
+  _anlMode='BMA';_currentAnlSlug=slug;
   var kunde=KUNDEN.find(function(x){return x.id===slug;});
   if(!kunde)return;
   var anl=getBmaAnlagen(slug);
@@ -2654,13 +3087,15 @@ document.getElementById('anlagenDetailModal').addEventListener('click',function(
 document.getElementById('anlagenEditBtn').addEventListener('click',function(){
   var slug=_currentAnlSlug;
   if(!slug)return;
+  if(_anlMode==='EMA'){openEmaEditModal(slug);return;}
   var anl=getBmaAnlagen(slug);
   openAnlEditModal(slug,anl||null);
 });
 document.getElementById('anlEditClose').addEventListener('click',function(){document.getElementById('anlEditModal').hidden=true;document.body.style.overflow='';});
 document.getElementById('anlEditCancelBtn').addEventListener('click',function(){document.getElementById('anlEditModal').hidden=true;document.body.style.overflow='';});
 document.getElementById('anlEditModal').addEventListener('click',function(e){if(e.target===this){this.hidden=true;document.body.style.overflow='';}});
-document.getElementById('anlEditSaveBtn').addEventListener('click',saveAnlEdit);
+var _anlEditMode='BMA';
+document.getElementById('anlEditSaveBtn').addEventListener('click',function(){if(_anlEditMode==='EMA')saveEmaEdit();else saveAnlEdit();});
 document.getElementById('newAnlageBtn').addEventListener('click',function(){
   // Wenn kein Kunde mit BMA → zuerst Hinweis, sonst Auswahl
   var bmaKunden=KUNDEN.filter(function(k){return k.hasBmaQ;});
@@ -2674,7 +3109,7 @@ var _anlEditSteuergruppen=null;
 
 // ── ANLAGEN EDIT MODAL ─────────────────────────────────────────
 function openAnlEditModal(slug,anl){
-  _currentAnlSlug=slug||'';
+  _anlEditMode='BMA';_currentAnlSlug=slug||'';
   _anlEditMeldegruppen=null;
   _anlEditSteuergruppen=null;
   var isNew=!slug||!anl;
@@ -3901,62 +4336,7 @@ function generateProtokoll(slug,year,qi){
   var monteur=st.kollege||myName||'–';
 
   // ── CSS ──────────────────────────────────────────────────────────────
-  var css='*{box-sizing:border-box;}'
-    +'body{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;margin:0;padding:0;color:#000;background:#fff;}'
-    +'@page{size:A4 portrait;margin:12mm 12mm 15mm 18mm;}'
-    +'.page{width:174mm;margin:0 auto;padding:0;}'
-    +'@media screen{.page{padding:10mm 14mm;box-shadow:0 2px 12px rgba(0,0,0,.15);min-height:270mm;margin:8mm auto;}}'
-    +'@media print{.no-print{display:none!important;}.page{page-break-after:always;}}'
-    // Briefkopf
-    +'.bk{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c00;padding-bottom:5pt;margin-bottom:7pt;}'
-    +'.bk-left{line-height:1.35;}'
-    +'.bk-firma{font-size:13pt;font-weight:900;letter-spacing:.03em;color:#c00;text-transform:uppercase;}'
-    +'.bk-name{font-size:9pt;font-weight:700;}'
-    +'.bk-adr{font-size:7.5pt;color:#555;}'
-    +'.bk-right{text-align:right;}'
-    +'.bk-title{font-size:12pt;font-weight:700;border:1.5px solid #c00;padding:3pt 10pt;color:#c00;white-space:nowrap;}'
-    +'.bk-datum{font-size:8pt;color:#555;margin-top:3pt;}'
-    // Objektblock
-    +'.obj{border:1px solid #bbb;margin-bottom:6pt;}'
-    +'.obj-row{display:flex;border-bottom:1px solid #ddd;}'
-    +'.obj-row:last-child{border-bottom:none;}'
-    +'.obj-lbl{background:#f0f0f0;font-weight:700;font-size:8.5pt;padding:3pt 6pt;min-width:28mm;border-right:1px solid #ccc;}'
-    +'.obj-val{padding:3pt 6pt;font-size:8.5pt;}'
-    +'.obj-row2{display:grid;grid-template-columns:1fr 1fr;}'
-    +'.obj-row2 .obj-lbl{border-right:1px solid #ccc;}'
-    +'.obj-row2 .obj-cell{display:flex;border-bottom:none;}'
-    +'.obj-row2 .obj-cell+.obj-cell{border-left:1px solid #ccc;}'
-    // Sektionsüberschrift
-    +'h3{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:#222;color:#fff;padding:2pt 6pt;margin:7pt 0 0;}'
-    // Allgemeine Tabelle
-    +'table{width:100%;border-collapse:collapse;font-size:8.5pt;}'
-    +'th{background:#ddd;font-weight:700;padding:2.5pt 5pt;border:1px solid #aaa;text-align:left;font-size:8pt;}'
-    +'td{padding:2.5pt 5pt;border:1px solid #ccc;vertical-align:middle;}'
-    +'td.c{text-align:center;}'
-    +'td.r{text-align:right;}'
-    +'td.b{font-weight:700;}'
-    +'tr.grau td{background:#f5f5f5;}'
-    +'tr.sub td{font-style:italic;color:#444;background:#fafafa;}'
-    // Akkuspannung-Tabelle
-    +'.akku-th{background:#444;color:#fff;text-align:center;font-size:8pt;}'
-    +'.akku-lbl{background:#f0f0f0;font-weight:700;}'
-    // Meldegruppen
-    +'.mg-nr{font-weight:700;white-space:nowrap;}'
-    +'.io{color:#1a7a1a;font-weight:700;text-align:center;}'
-    +'.kein{color:#aaa;text-align:center;}'
-    // Prüfliste / Geräteprüfung
-    +'.pruef-table td.lbl{font-weight:700;background:#f8f8f8;}'
-    +'.pruef-table td.io-cell{color:#1a7a1a;font-weight:700;text-align:center;width:20mm;}'
-    +'.pruef-table td.maengel-cell{color:#c00;font-size:8pt;width:40mm;}'
-    // Notizfeld
-    +'.notiz{border:1px solid #ccc;padding:4pt 6pt;min-height:14pt;font-size:8.5pt;white-space:pre-wrap;}'
-    +'.notiz-lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;color:#555;margin:5pt 0 1pt;}'
-    // Unterschriften
-    +'.sign{display:grid;grid-template-columns:1fr 1fr;gap:16pt;margin-top:28pt;}'
-    +'.sign-box{border-top:1.5px solid #555;padding-top:3pt;font-size:8pt;color:#555;}'
-    +'.sign-name{font-weight:700;color:#000;margin-bottom:18pt;}'
-    // Druck-Button
-    +'.print-btn{position:fixed;top:10px;right:10px;background:#c00;color:#fff;border:none;padding:7px 16px;border-radius:5px;cursor:pointer;font-size:10pt;font-weight:700;z-index:999;box-shadow:0 2px 8px rgba(0,0,0,.3);}';
+  var css=protokollCss();
 
   // ── Hilfsfunktion: Seitenkopf ────────────────────────────────────────
 
@@ -4298,18 +4678,18 @@ function generateProtokoll(slug,year,qi){
   else{toast('Popup blockiert – bitte Pop-ups erlauben.','err');}
 }
 
-function openLetztesProtokoll(slug){
-  // Find latest done quarter
+function openLetztesProtokoll(slug,gw){
+  gw=gw||'BMA';
   var latestYear=null,latestQi=null;
   var curY=new Date().getFullYear();
   outer:for(var y=curY;y>=curY-2;y--){
     for(var q=3;q>=0;q--){
-      var s=getGWStatus(slug,y,q,'BMA');
+      var s=getGWStatus(slug,y,q,gw);
       if(s.done){latestYear=y;latestQi=q;break outer;}
     }
   }
   if(latestYear===null){toast('Kein abgeschlossenes Protokoll gefunden.','');return;}
-  generateProtokoll(slug,latestYear,latestQi);
+  if(gw==='EMA')generateEmaProtokoll(slug,latestYear,latestQi);else generateProtokoll(slug,latestYear,latestQi);
 }
 
 // Helper: shared Vormerken setup (extracted for reuse by openBmaChecklist)
