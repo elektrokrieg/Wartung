@@ -2328,6 +2328,8 @@ document.getElementById('checkModal').addEventListener('click',function(e){
   if(e.target===this)closeModal();
 });
 
+// Vorübergehend: Wartung auch ohne Pflicht-Messwerte erledigen (nach Rückfrage). Auf false setzen, um wieder zu erzwingen.
+var OHNE_MESSWERTE_ERLAUBT=true;
 document.getElementById('markDoneBtn').addEventListener('click',function(){
   if(!state.modal)return;
   var m=state.modal;
@@ -2335,12 +2337,24 @@ document.getElementById('markDoneBtn').addEventListener('click',function(){
   if(m.bma){
     var missing=validateBmaMessfelder();
     var warnEl=document.getElementById('warnBanner');
-    if(missing.length){
+    if(missing.length&&!OHNE_MESSWERTE_ERLAUBT){
       warnEl.textContent='⚠ Es fehlen noch '+missing.length+' Pflicht-Messwert(e) (rot markiert). Bitte ausfüllen oder Messung nachholen.';
       warnEl.hidden=false;
       missing[0].scrollIntoView({behavior:'smooth',block:'center'});
       return;
     }
+    if(missing.length){
+      confirmDialog('Ohne Messwerte erledigen?','Es fehlen '+missing.length+' Messwert(e). Die Wartung kann trotzdem als erledigt markiert werden (Messwerte später nachtragen: „Wieder öffnen“).','Trotzdem erledigt').then(function(ok){if(ok)finishBmaDone(m);});
+      return;
+    }
+    finishBmaDone(m);
+    return;
+  }
+  markDoneRest(m);
+});
+function finishBmaDone(m){
+  var warnEl=document.getElementById('warnBanner');
+  {
     warnEl.hidden=true;
     var s=getGWStatus(m.slug,m.year,m.qi,m.gw);
     setGWStatus(m.slug,m.year,m.qi,m.gw,{done:true,checked:s.checked||{},messungen:s.messungen||{},textfelder:s.textfelder||{},kollege:s.kollege||''});
@@ -2353,8 +2367,9 @@ document.getElementById('markDoneBtn').addEventListener('click',function(){
     document.getElementById('checkItems').querySelectorAll('.chk-mf-input,.chk-textfeld').forEach(function(inp){inp.disabled=true;});
     if(m.gw!=='BMA')autoFillNextFaelligkeit(m.slug,m.gw,m.year,m.qi,new Date().getMonth()+1);
     toast('✓ '+m.gw+'-Wartung als erledigt markiert.','ok');
-    return;
   }
+}
+function markDoneRest(m){
   var items=(CHECKLISTS[m.gw]||[]).map(function(){return true;});
   setGWStatus(m.slug,m.year,m.qi,m.gw,{done:true,items:items,kollege:''});
   localStorage.setItem(ST_KEY,JSON.stringify(state.status));
@@ -2368,7 +2383,7 @@ document.getElementById('markDoneBtn').addEventListener('click',function(){
     cb.checked=true;cb.disabled=true;cb.closest('.check-item').classList.add('checked');
   });
   toast('✓ '+m.gw+'-Wartung als erledigt markiert.','ok');
-});
+}
 
 document.getElementById('markUndoneBtn').addEventListener('click',function(){
   if(!state.modal)return;
