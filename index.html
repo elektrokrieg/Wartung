@@ -133,6 +133,7 @@ a{color:inherit;text-decoration:none;}
 .gw-badge.rollover{border-style:dashed;}
 .gw-badge.done{color:#fff;}
 .gw-badge.done::before{content:'✓ ';}
+.badge-hinweis{margin-left:4px;font-size:.85em;}
 .gw-badge sup{font-size:.65em;font-weight:700;margin-left:1px;}
 .gw-badge-grp{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;vertical-align:top;}
 .gw-faell-btn{font-size:.68rem;padding:2px 8px;border-radius:10px;border:1px dashed var(--border);background:transparent;color:var(--muted);cursor:pointer;line-height:1.6;transition:.15s;}
@@ -975,6 +976,10 @@ function loadAnlagen(){
     if(res&&res.payload){ANLAGEN=res.payload;localStorage.setItem(ANLAGEN_CACHE_KEY,JSON.stringify(ANLAGEN));}
   }).catch(function(){/* offline – benutze gecachte Version */});
 }
+function hinweisIcon(slug,gw){
+  var h=getAnlagen(slug,gw).hinweise;
+  return(h&&h.trim())?'<span class="badge-hinweis" title="Hinweis hinterlegt">💡</span>':'';
+}
 function getAnlagen(slug,gw){
   return((ANLAGEN[slug]||{})[gw])||{informationen:'',hinweise:''};
 }
@@ -1364,6 +1369,7 @@ function openKundeDetail(slug){
       var cls='gw-badge '+(st.done?'done':info.rollover?'offen rollover':'offen');
       var style=st.done?'background:'+col+';border-color:'+col+';':'border-color:'+col+';color:'+col+';';
       var label=escHtml(gw)+(info.rollover?'<sup title="Überfällig aus Q'+(info.srcQ+1)+'">!</sup>':'');
+      label+=hinweisIcon(k.id,gw);
       if(!st.done&&st.kollege){label+='<span class="badge-vormerk-pin" title="Vorgemerkt von: '+escHtml(st.kollege)+'">📌</span>';}
       badgeHtml+='<button class="'+cls+'" style="'+style+'" data-kid="'+escHtml(k.id)+'" data-gw="'+escHtml(gw)+'" data-srcq="'+info.srcQ+'">'+label+'</button>';
     });
@@ -1530,6 +1536,7 @@ function renderPlan(){
         var style=st.done?'background:'+col+';border-color:'+col+';'
           :'border-color:'+col+';color:'+col+';';
         var label=escHtml(gw)+(info.rollover?'<sup title="Überfällig aus Q'+(info.srcQ+1)+'">!</sup>':'');
+      label+=hinweisIcon(k.id,gw);
         if(!st.done&&st.kollege){label+='<span class="badge-vormerk-pin" title="Vorgemerkt von: '+escHtml(st.kollege)+'">📌</span>';}
         var faellM=getFaelligkeit(k.id,gw,year,info.srcQ);
         var faellMon=faellM?MONTH_SHORT[faellM-1]:null;
