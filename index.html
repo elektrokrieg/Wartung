@@ -2656,6 +2656,110 @@ function protokollCss(){
   return css;
 }
 
+
+// ── AKKUTAUSCH / EINBAUDATUM ───────────────────────────────────
+var AKKU_TAUSCH_MONATE=48;
+function nowMonth(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1);}
+function monthsSince(ym){
+  var m=/^(\d{4})-(\d{2})/.exec(ym||'');if(!m)return null;
+  var d=new Date();return (d.getFullYear()*12+d.getMonth()+1)-(parseInt(m[1],10)*12+parseInt(m[2],10));
+}
+function fmtMonth(ym){var m=/^(\d{4})-(\d{2})/.exec(ym||'');return m?m[2]+'/'+m[1]:(ym||'');}
+function akkuScopes(gw,anl){
+  var out=[];
+  if(!anl)return out;
+  if(gw==='EMA'){out.push({id:'ema',label:'Akkus',akkus:anl.akkus||[]});return out;}
+  var zs=zentralenOf(anl);
+  zs.forEach(function(z,zi){
+    var zl=zs.length>1?'Zentrale '+(zi+1):'BMZ';
+    out.push({id:'bmz'+zi,label:zl,akkus:z.akkus||[]});
+    (z.netzteile||[]).forEach(function(nt){out.push({id:'nt'+zi+'_'+nt.id,label:(zs.length>1?'Z'+(zi+1)+' · ':'')+(nt.name||nt.id),akkus:nt.akkus||[]});});
+  });
+  if(anl.waehlgeraet&&(anl.waehlgeraet.akkus||[]).length)out.push({id:'wg',label:'Wählgerät',akkus:anl.waehlgeraet.akkus});
+  return out;
+}
+function akkuFaelligList(gw,anl,checked){
+  var res=[];
+  akkuScopes(gw,anl).forEach(function(sc){
+    if(checked&&checked['akkutausch_'+sc.id])return;
+    var cnt={},n=0;
+    sc.akkus.forEach(function(a){
+      var ms=monthsSince(a.einbau);
+      if(ms!==null&&ms>=AKKU_TAUSCH_MONATE){var t=a.typ||'unbekannter Typ';cnt[t]=(cnt[t]||0)+1;n++;}
+    });
+    if(n)res.push({label:sc.label,text:Object.keys(cnt).map(function(t){return cnt[t]+'× '+t;}).join(', ')});
+  });
+  return res;
+}
+function akkuFaelligHtml(gw,anl,checked){
+  var l=akkuFaelligList(gw,anl,checked);
+  if(!l.length)return '';
+  return '<div style="background:#fff3cd;border:1px solid #e0a800;color:#7a5a00;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.85rem;"><b>🔋 Akku-Tausch fällig</b> (Einbau ≥ 4 Jahre)<br>'
+    +l.map(function(x){return escHtml(x.label)+': '+escHtml(x.text);}).join('<br>')+'</div>';
+}
+function akkuFaelligPlain(gw,anl,checked){
+  return akkuFaelligList(gw,anl,checked).map(function(x){return x.label+': '+x.text;}).join('; ');
+}
+function akkuBtnHtml(scopeId,checked,isDone){
+  var on=!!(checked&&checked['akkutausch_'+scopeId]);
+  return ' <button type="button" class="chk-akku-btn" data-scope="'+escHtml(scopeId)+'"'+(isDone?' disabled':'')
+    +' style="margin-left:8px;padding:3px 9px;border-radius:6px;border:1px solid '+(on?'#2e7d32':'#888')+';background:'+(on?'#e8f5e9':'#fff')+';color:'+(on?'#2e7d32':'#333')+';font-size:.78rem;cursor:pointer;">'
+    +(on?'✓ Akkus getauscht (rückgängig)':'🔋 Akkutausch')+'</button>';
+}
+// nach dem Rendern: Akku-Messfelder der getauschten Gruppen sperren
+function initAkkuTausch(checked,isDone){
+  var body=document.getElementById('checkItems');
+  body.querySelectorAll('.chk-akku-btn').forEach(function(btn){
+    var on=!!checked['akkutausch_'+btn.dataset.scope];
+    var grp=btn.closest('.chk-messfeld-group');
+    if(!grp)return;
+    grp.querySelectorAll('.chk-mf-input').forEach(function(inp){
+      if(/(akku\d?_|strom_|entl_)/.test(inp.dataset.mfid||'')){
+        inp.dataset.akku='1';
+        if(on)inp.disabled=true;
+      }
+    });
+    btn.onclick=function(){akkuTauschToggle(btn.dataset.scope);};
+  });
+}
+function persistAnlagen(gw,slug){
+  try{
+    var anl,path;
+    if(gw==='EMA'){anl=EMA_ANLAGEN_CACHE[slug];saveEmaCache();path='wartung/anlagen-ema/'+slug+'.json';}
+    else{anl=BMA_ANLAGEN_CACHE[slug];try{localStorage.setItem(BMA_ANL_LS,JSON.stringify(BMA_ANLAGEN_CACHE));}catch(e){}path='wartung/anlagen/'+slug+'.json';}
+    if(!anl||!ghIsConfigured())return;
+    ghGetFile(path).then(function(res){return ghPutFile(path,anl,'Akkutausch '+slug,res&&res.sha?res.sha:null);}).catch(function(){});
+  }catch(e){}
+}
+function akkuTauschToggle(scopeId){
+  var m=state.modal;if(!m)return;
+  var gw=m.gw,slug=m.slug;
+  var anl=gw==='EMA'?getEmaAnlagen(slug):getBmaAnlagen(slug);
+  var sc=akkuScopes(gw,anl).filter(function(x){return x.id===scopeId;})[0];
+  if(!sc)return;
+  var s=getGWStatus(slug,m.year,m.qi,gw);
+  var checked=s.checked||{},tf=s.textfelder||{};
+  var key='akkutausch_'+scopeId,altKey='akkutausch_alt_'+scopeId;
+  function commit(){
+    setGWStatus(slug,m.year,m.qi,gw,{done:s.done,checked:checked,messungen:s.messungen||{},textfelder:tf,kollege:s.kollege||''});
+    localStorage.setItem(ST_KEY,JSON.stringify(state.status));
+    schedulePush(slug);
+    persistAnlagen(gw,slug);
+    if(gw==='EMA')openEmaChecklist(slug,gw,m.qi);else openBmaChecklist(slug,gw,m.qi);
+  }
+  if(!checked[key]){
+    confirmDialog('Akkutausch durchgeführt?','Die Akku-Messwerte entfallen, im Protokoll steht „getauscht“ und das Einbaudatum wird auf '+fmtMonth(nowMonth())+' gesetzt.','Akkus getauscht').then(function(ok){
+      if(!ok)return;
+      tf[altKey]=JSON.stringify(sc.akkus.map(function(a){return a.einbau||'';}));
+      sc.akkus.forEach(function(a){a.einbau=nowMonth();});
+      checked[key]=true;commit();
+    });
+  }else{
+    try{var alt=JSON.parse(tf[altKey]||'[]');sc.akkus.forEach(function(a,i){if(alt[i]!==undefined)a.einbau=alt[i];});}catch(e){}
+    delete tf[altKey];checked[key]=false;commit();
+  }
+}
+
 // ══ EMA (Einbruchmeldeanlagen) ═══════════════════════════════
 var EMA_ANL_LS='wart_ema_anl_v1';
 var EMA_ANLAGEN_CACHE={};
@@ -2861,7 +2965,7 @@ function renderEmaCheckItems(anl,st,isDone){
     var c=!!checked[pid];
     return '<div class="check-item'+(c?' checked':'')+'" data-bma-pid="'+escHtml(pid)+'"><input type="checkbox" id="bci_'+escHtml(pid)+'"'+(c?' checked':'')+dis+'><label for="bci_'+escHtml(pid)+'">'+escHtml(text)+'</label></div>';
   }
-  var h='';
+  var h=akkuFaelligHtml('EMA',anl,checked);
   if(!anl)return '<div class="check-item"><span style="color:var(--muted);">Keine EMA-Anlagendaten hinterlegt.</span></div>';
   if((anl.bus||[]).length){
     h+='<div class="chk-section-title">Bus-Spannungen</div>';
@@ -2871,7 +2975,7 @@ function renderEmaCheckItems(anl,st,isDone){
         +'<div class="chk-messfeld-group"><div class="chk-mf-grid">'+mf('bus_'+k,emaBusLabel(b)+' Spannung','V')+'</div></div>';
     });
   }
-  h+='<div class="chk-section-title">Akkuspannung</div><div class="chk-messfeld-group"><div class="chk-mf-grid">';
+  h+='<div class="chk-section-title">Akkuspannung</div><div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte'+akkuBtnHtml('ema',checked,isDone)+'</div><div class="chk-mf-grid">';
   for(var i=1;i<=emaAkkuAnzahl(anl);i++){
     h+=mf('akku'+i+'_erh','Akku '+i+' Erhaltungsladung','V')+mf('akku'+i+'_30min','Akku '+i+' nach 30 min Entladung','V');
   }
@@ -2907,6 +3011,7 @@ function openEmaChecklist(slug,gw,srcQ){
   document.getElementById('btnInformationen').onclick=function(){openInfoPopup(slug,gw,q>0?state.year:state.year-1,q>0?q-1:3,[]);};
   document.getElementById('checkItems').innerHTML=renderEmaCheckItems(anl,st,st.done);
   bindBmaEvents(slug,gw,q,null,anl);
+  initAkkuTausch(st.checked||{},st.done);
   setupVormerk(slug,gw,q);
   initMaengelField();
   document.getElementById('checkModal').hidden=false;
@@ -2971,6 +3076,7 @@ function generateEmaProtokoll(slug,year,qi){
   }
   function akkuTab(){
     var n=emaAkkuAnzahl(anl),w=Math.floor(54/n);
+    var tausch=!!checked['akkutausch_ema'];
     var h='<h3>Akkuspannung</h3><table><thead><tr><th style="width:'+(100-w*n-14)+'%"></th>';
     for(var i=1;i<=n;i++)h+='<th class="akku-th" style="width:'+w+'%">Akku '+i+'</th>';
     h+='<th style="width:14%">Einheit</th></tr></thead><tbody>';
@@ -2980,15 +3086,15 @@ function generateEmaProtokoll(slug,year,qi){
       else for(var i=1;i<=n;i++)r+='<td class="c b">'+fn(i)+'</td>';
       return r+'<td class="c">'+unit+'</td></tr>';
     }
-    h+=row('Bei Erhaltungsladung',function(i){return v('akku'+i+'_erh')||'–';},'V',true);
+    h+=row('Bei Erhaltungsladung',function(i){return tausch?'getauscht':(v('akku'+i+'_erh')||'–');},'V',true);
     h+=row('Dauer der Entladung',null,'min',false,'30 min');
-    h+=row('Entladungsspannung nach 30 min',function(i){return v('akku'+i+'_30min')||'–';},'V',true);
-    h+=row('Entladestrom bei Netzausfall',null,'A',false,v('strom_ruhe')||'–');
-    h+=row('Entladestrom Netzausfall + Alarm',null,'A',true,v('strom_alarm')||'–');
+    h+=row('Entladungsspannung nach 30 min',function(i){return tausch?'getauscht':(v('akku'+i+'_30min')||'–');},'V',true);
+    h+=row('Entladestrom bei Netzausfall',null,'A',false,tausch?'getauscht':(v('strom_ruhe')||'–'));
+    h+=row('Entladestrom Netzausfall + Alarm',null,'A',true,tausch?'getauscht':(v('strom_alarm')||'–'));
     // Überbrückungszeit
     var cap=0;(anl.akkus||[]).forEach(function(k){var x=parseFloat(String(k.kapazitaet||'').replace(',','.'));if(!isNaN(x))cap+=x;});
     var I=parseFloat(String(v('strom_ruhe')).replace(',','.'));
-    var ueb=(cap>0&&I>0)?(cap/I).toFixed(1)+' h':'–';
+    var ueb=tausch?'getauscht':(cap>0&&I>0)?(cap/I).toFixed(1)+' h':'–';
     h+=row('Akkukapazität gesamt',null,'Ah',false,cap>0?String(cap):'–');
     h+=row('Überbrückungszeit bei Netzausfall',null,'h',true,ueb);
     h+='</tbody></table>';
@@ -3000,7 +3106,7 @@ function generateEmaProtokoll(slug,year,qi){
   function geraete(){
     var h='<h3>Geräteprüfung</h3><table class="pruef-table"><thead><tr><th>Prüfpunkt</th><th class="c" style="width:20mm;">In Ordnung</th><th style="width:50mm;">Festgestellte Mängel</th></tr></thead><tbody>';
     EMA_GERAETE.forEach(function(g){h+='<tr><td class="lbl">'+esc(g[1])+'</td>'+(checked['ema_ger_'+g[0]]?'<td class="io-cell">i.O.</td>':'<td class="io-cell" style="color:#c00;">nicht i.O.</td>')+'<td class="maengel-cell"></td></tr>';});
-    var ein=(anl.akkus||[]).map(function(k){return k.einbau;}).filter(Boolean)[0]||'';
+    var ein=(anl.akkus||[]).map(function(k){return fmtMonth(k.einbau);}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+(checked['akkutausch_ema']?' (getauscht)':'');
     h+='<tr><td class="lbl">Akku-Einbaudatum</td><td class="c" colspan="2">'+(esc(ein)||'&nbsp;')+'</td></tr></tbody></table>';
     return h;
   }
@@ -3010,6 +3116,7 @@ function generateEmaProtokoll(slug,year,qi){
   var pages='<div class="page">'+head(1)+obj()+busTab()+mgTab(mgP1,'Prüfung der Meldegruppen')+akkuTab()+geraete()
     +'<h3>Prüfabschluss</h3><div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+esc(tf.bemerkungen||'')+'</div>'
     +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+esc(maengelTxt)+'</div>'
+    +(akkuFaelligPlain('EMA',anl,checked)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('EMA',anl,checked))+'</div>':'')
     +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+esc(tf.material||'')+'</div>'
     +(mgPages.length?'':sign())+'</div>';
   mgPages.forEach(function(list,i){
@@ -4043,6 +4150,7 @@ function openBmaChecklist(slug,gw,srcQ){
 
   document.getElementById('checkItems').innerHTML=renderBmaCheckItems(tmpl,anl,st,st.done);
   bindBmaEvents(slug,gw,resolvedQ,tmpl,anl);
+  initAkkuTausch(st.checked||{},st.done);
 
   // Vormerken
   setupVormerk(slug,gw,resolvedQ);
@@ -4095,7 +4203,7 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
   var hatWaehlgeraet=!!(anl&&anl.waehlgeraet&&(anl.waehlgeraet.typ||anl.waehlgeraet.meldungen&&anl.waehlgeraet.meldungen.length));
   var dis=isDone?' disabled':'';
   var auf=getAufschaltungInfo(anl);
-  var html='';
+  var html=akkuFaelligHtml('BMA',anl,checked);
 
   if(!tmpl){
     // Fallback: simple list
@@ -4128,10 +4236,13 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
           +'<input type="checkbox" id="bci_'+escHtml(pid)+'"'+(isChecked?' checked':'')+dis+'>'
           +'<label for="bci_'+escHtml(pid)+'">'+escHtml(punkt.text)+'</label>'
           +'</div>';
-        (zs.length?zs:[{}]).forEach(function(z,zi){
-          var pre=zPrefix(zi);
-          var ringleitungen=z.ringleitungen||[];
-          html+='<div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte'+(zs.length>1?' – Zentrale '+(zi+1):'')+'</div><div class="chk-mf-grid">';
+        var _zl=abschnitt.waehlgeraet_dynamisch?[anl||{}]:(zs.length?zs:[{}]);
+        _zl.forEach(function(z,zi){
+          var wgSec=!!abschnitt.waehlgeraet_dynamisch;
+          var pre=wgSec?'':zPrefix(zi);
+          var ringleitungen=wgSec?[]:(z.ringleitungen||[]);
+          var _akBtn=punkt.messfelder.some(function(mf){return /akku/.test(mf.id);})?akkuBtnHtml(wgSec?'wg':'bmz'+zi,checked,isDone):'';
+          html+='<div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte'+(!wgSec&&zs.length>1?' – Zentrale '+(zi+1):'')+_akBtn+'</div><div class="chk-mf-grid">';
           punkt.messfelder.forEach(function(mf){
             var key=pre+mf.id;
             var val=messungen[key]||'';
@@ -4214,7 +4325,7 @@ function renderBmaCheckItems(tmpl,anl,st,isDone){
         (z.netzteile||[]).forEach(function(nt){
           var ntId=nt.id||nt.name;
           var mfpn=(abschnitt.punkte[0]&&abschnitt.punkte[0].messfelder_pro_netzteil)||[];
-          html+='<div class="chk-messfeld-group"><div class="chk-mf-title">'+(zs.length>1?'Zentrale '+(zi+1)+' · ':'')+escHtml(nt.name||nt.id)+'</div><div class="chk-mf-grid">';
+          html+='<div class="chk-messfeld-group"><div class="chk-mf-title">'+(zs.length>1?'Zentrale '+(zi+1)+' · ':'')+escHtml(nt.name||nt.id)+akkuBtnHtml('nt'+zi+'_'+ntId,checked,isDone)+'</div><div class="chk-mf-grid">';
           mfpn.forEach(function(mf){
             var ntKey=pre+'nt_'+ntId+'_'+mf.id;
             var val=messungen[ntKey]||'';
@@ -4307,6 +4418,7 @@ function validateBmaMessfelder(){
   // Returns array of missing labels
   var missing=[];
   document.getElementById('checkItems').querySelectorAll('.chk-mf-input[data-pflicht="1"]').forEach(function(inp){
+    if(inp.disabled)return;
     if(!inp.value||inp.value.trim()===''){
       missing.push(inp);
       inp.classList.add('missing');
@@ -4390,10 +4502,13 @@ function generateProtokoll(slug,year,qi){
 
   // ── Akkuspannung-Tabelle ─────────────────────────────────────────────
   function akkuTabelle(){
-    var a1e=v('akku1_erh'), a1m=v('akku1_30min');
-    var a2e=v('akku2_erh'), a2m=v('akku2_30min');
-    var sume=( a1e&&a2e ? (parseFloat(a1e)+parseFloat(a2e)).toFixed(2) : '' );
-    var summ=( a1m&&a2m ? (parseFloat(a1m)+parseFloat(a2m)).toFixed(2) : '' );
+    var zIdx=Math.max(0,zentralen.indexOf(curZ));
+    var tausch=!!checked['akkutausch_bmz'+zIdx];
+    function vDispT(k,u){return tausch?'getauscht':vDisp(k,u);}
+    var a1e=tausch?'getauscht':v('akku1_erh'), a1m=tausch?'getauscht':v('akku1_30min');
+    var a2e=tausch?'getauscht':v('akku2_erh'), a2m=tausch?'getauscht':v('akku2_30min');
+    var sume=tausch?'getauscht':( a1e&&a2e ? (parseFloat(a1e)+parseFloat(a2e)).toFixed(2) : '' );
+    var summ=tausch?'getauscht':( a1m&&a2m ? (parseFloat(a1m)+parseFloat(a2m)).toFixed(2) : '' );
     var html2='<h3>Akkuspannung BMZ</h3>';
     if(is24V){
       // 24V: 4 Datenspalten (Akku 1, Akku 2, Akku 1+2, Einheit)
@@ -4413,9 +4528,9 @@ function generateProtokoll(slug,year,qi){
         +'<td class="c b">'+(a1m||'–')+'</td><td class="c b">'+(a2m||'–')+'</td>'
         +'<td class="c b">'+(summ||'–')+'</td><td class="c">V</td></tr>';
       html2+='<tr><td class="akku-lbl">Entladestrom bei Netzausfall</td>'
-        +'<td class="c b" colspan="3">'+vDisp('strom_ruhe','A')+'</td><td class="c">A</td></tr>';
+        +'<td class="c b" colspan="3">'+vDispT('strom_ruhe','A')+'</td><td class="c">A</td></tr>';
       html2+='<tr class="grau"><td class="akku-lbl">Entladestrom Netzausfall + Alarm</td>'
-        +'<td class="c b" colspan="3">'+vDisp('strom_alarm','A')+'</td><td class="c">A</td></tr>';
+        +'<td class="c b" colspan="3">'+vDispT('strom_alarm','A')+'</td><td class="c">A</td></tr>';
       html2+='</tbody></table>';
     } else {
       // 12V: nur Akku 1 und Akku 2 (keine Summen-Spalte)
@@ -4434,9 +4549,9 @@ function generateProtokoll(slug,year,qi){
         +'<td class="c b">'+(a1m||'–')+'</td><td class="c b">'+(a2m||'–')+'</td>'
         +'<td class="c">V</td></tr>';
       html2+='<tr><td class="akku-lbl">Entladestrom bei Netzausfall</td>'
-        +'<td class="c b" colspan="2">'+vDisp('strom_ruhe','A')+'</td><td class="c">A</td></tr>';
+        +'<td class="c b" colspan="2">'+vDispT('strom_ruhe','A')+'</td><td class="c">A</td></tr>';
       html2+='<tr class="grau"><td class="akku-lbl">Entladestrom Netzausfall + Alarm</td>'
-        +'<td class="c b" colspan="2">'+vDisp('strom_alarm','A')+'</td><td class="c">A</td></tr>';
+        +'<td class="c b" colspan="2">'+vDispT('strom_alarm','A')+'</td><td class="c">A</td></tr>';
       html2+='</tbody></table>';
     }
     // Erdschlussmessung
@@ -4478,7 +4593,8 @@ function generateProtokoll(slug,year,qi){
       {lbl:'Akkuzustand'},
       {lbl:'Sichtprüfung'}
     ];
-    var akku_datum=anl&&anl.akkuEinbauDatum?esc(anl.akkuEinbauDatum):'';
+    var _ed=[];zentralen.concat(zentralen.length?[]:[anl||{}]).forEach(function(z,zi){(z.akkus||[]).forEach(function(a){var f=fmtMonth(a.einbau);if(f&&_ed.indexOf(f)<0)_ed.push(f);});});
+    var akku_datum=esc(_ed.join(', '))+(checked['akkutausch_bmz0']?' (getauscht)':'');
     var html2='<h3>Geräteprüfung</h3>'
       +'<table class="pruef-table"><thead><tr>'
       +'<th>Prüfpunkt</th><th class="c" style="width:20mm;">In Ordnung</th><th style="width:50mm;">Festgestellte Mängel</th>'
@@ -4554,9 +4670,10 @@ function generateProtokoll(slug,year,qi){
       html2+='</tbody></table>';
     }
     // Akkuspannung Wählgerät (Messwerte)
-    var wae=v('wg_akku_erh'), wam=v('wg_akku_30min');
-    var wsr=v('wg_strom_ruhe'), wpe=v('wg_plus_erde'), wme=v('wg_minus_erde');
-    if(wae||wam||wsr||wpe||wme){
+    var wgT=!!checked['akkutausch_wg'];
+    var wae=wgT?'getauscht':v('wg_akku_erh'), wam=wgT?'getauscht':v('wg_akku_30min');
+    var wsr=wgT?'getauscht':v('wg_strom_ruhe'), wpe=v('wg_plus_erde'), wme=v('wg_minus_erde');
+    if(wgT||wae||wam||wsr||wpe||wme){
       html2+='<table style="margin-top:3pt;"><thead><tr>'
         +'<th style="width:46%">Akkuspannung</th>'
         +'<th class="akku-th" style="width:26%">Wert</th>'
@@ -4641,6 +4758,7 @@ function generateProtokoll(slug,year,qi){
       +'<h3>Prüfabschluss</h3>'
       +'<div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+tf('bemerkungen')+'</div>'
       +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+tf('maengel')+'</div>'
+      +(akkuFaelligPlain('BMA',anl,checked)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('BMA',anl,checked))+'</div>':'')
       +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+tf('material')+'</div>'
       +unterschriften()
       +'</div>';
