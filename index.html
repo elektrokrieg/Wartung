@@ -1015,6 +1015,14 @@ function loadAnlagen(){
     if(res&&res.payload){ANLAGEN=res.payload;localStorage.setItem(ANLAGEN_CACHE_KEY,JSON.stringify(ANLAGEN));}
   }).catch(function(){/* offline – benutze gecachte Version */});
 }
+function akkuIcon(slug,gw,year,qi,st){
+  if(gw!=='BMA'&&gw!=='EMA')return '';
+  if(st&&st.done)return '';
+  var anl=gw==='EMA'?EMA_ANLAGEN_CACHE[slug]:BMA_ANLAGEN_CACHE[slug];
+  if(!anl)return '';
+  var l=akkuFaelligList(gw,anl,st&&st.checked,year,qi);
+  return l.length?'<span class="badge-akku" title="Akku-Tausch fällig – Akkus mitnehmen: '+escHtml(l.map(function(x){return x.label+' '+x.text;}).join('; '))+'">🔋</span>':'';
+}
 function hinweisIcon(slug,gw){
   var h=getAnlagen(slug,gw).hinweise;
   return(h&&h.trim())?'<span class="badge-hinweis" title="Hinweis hinterlegt">💡</span>':'';
@@ -1408,7 +1416,7 @@ function openKundeDetail(slug){
       var cls='gw-badge '+(st.done?'done':info.rollover?'offen rollover':'offen');
       var style=st.done?'background:'+col+';border-color:'+col+';':'border-color:'+col+';color:'+col+';';
       var label=escHtml(gw)+(info.rollover?'<sup title="Überfällig aus Q'+(info.srcQ+1)+'">!</sup>':'');
-      label+=hinweisIcon(k.id,gw);
+      label+=hinweisIcon(k.id,gw)+akkuIcon(k.id,gw,year,info.srcQ,st);
       if(!st.done&&st.kollege){label+='<span class="badge-vormerk-pin" title="Vorgemerkt von: '+escHtml(st.kollege)+'">📌</span>';}
       badgeHtml+='<button class="'+cls+'" style="'+style+'" data-kid="'+escHtml(k.id)+'" data-gw="'+escHtml(gw)+'" data-srcq="'+info.srcQ+'">'+label+'</button>';
     });
@@ -1575,7 +1583,7 @@ function renderPlan(){
         var style=st.done?'background:'+col+';border-color:'+col+';'
           :'border-color:'+col+';color:'+col+';';
         var label=escHtml(gw)+(info.rollover?'<sup title="Überfällig aus Q'+(info.srcQ+1)+'">!</sup>':'');
-      label+=hinweisIcon(k.id,gw);
+      label+=hinweisIcon(k.id,gw)+akkuIcon(k.id,gw,year,info.srcQ,st);
         if(!st.done&&st.kollege){label+='<span class="badge-vormerk-pin" title="Vorgemerkt von: '+escHtml(st.kollege)+'">📌</span>';}
         var faellM=getFaelligkeit(k.id,gw,year,info.srcQ);
         var faellMon=faellM?MONTH_SHORT[faellM-1]:null;
@@ -2660,9 +2668,16 @@ function protokollCss(){
 // ── AKKUTAUSCH / EINBAUDATUM ───────────────────────────────────
 var AKKU_TAUSCH_MONATE=48;
 function nowMonth(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1);}
-function monthsSince(ym){
+// Referenz = letzter Monat des Wartungsquartals (so wird schon in der Wartung VOR Ablauf auf den Tausch hingewiesen)
+var _akkuRef=null;
+function akkuRefMonths(year,qi){
+  if(year==null){var m=state.modal;if(m){year=m.year;qi=m.qi;}else{year=state.year;qi=state.quarter;}}
+  return year*12+qi*3+3;
+}
+function monthsSince(ym,ref){
   var m=/^(\d{4})-(\d{2})/.exec(ym||'');if(!m)return null;
-  var d=new Date();return (d.getFullYear()*12+d.getMonth()+1)-(parseInt(m[1],10)*12+parseInt(m[2],10));
+  if(ref==null)ref=akkuRefMonths();
+  return ref-(parseInt(m[1],10)*12+parseInt(m[2],10));
 }
 function fmtMonth(ym){var m=/^(\d{4})-(\d{2})/.exec(ym||'');return m?m[2]+'/'+m[1]:(ym||'');}
 function akkuScopes(gw,anl){
@@ -2678,13 +2693,13 @@ function akkuScopes(gw,anl){
   if(anl.waehlgeraet&&(anl.waehlgeraet.akkus||[]).length)out.push({id:'wg',label:'Wählgerät',akkus:anl.waehlgeraet.akkus});
   return out;
 }
-function akkuFaelligList(gw,anl,checked){
-  var res=[];
+function akkuFaelligList(gw,anl,checked,year,qi){
+  var res=[];var ref=akkuRefMonths(year,qi);
   akkuScopes(gw,anl).forEach(function(sc){
     if(checked&&checked['akkutausch_'+sc.id])return;
     var cnt={},n=0;
     sc.akkus.forEach(function(a){
-      var ms=monthsSince(a.einbau);
+      var ms=monthsSince(a.einbau,ref);
       if(ms!==null&&ms>=AKKU_TAUSCH_MONATE){var t=a.typ||'unbekannter Typ';cnt[t]=(cnt[t]||0)+1;n++;}
     });
     if(n)res.push({label:sc.label,text:Object.keys(cnt).map(function(t){return cnt[t]+'× '+t;}).join(', ')});
@@ -2694,11 +2709,11 @@ function akkuFaelligList(gw,anl,checked){
 function akkuFaelligHtml(gw,anl,checked){
   var l=akkuFaelligList(gw,anl,checked);
   if(!l.length)return '';
-  return '<div style="background:#fff3cd;border:1px solid #e0a800;color:#7a5a00;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.85rem;"><b>🔋 Akku-Tausch fällig</b> (Einbau ≥ 4 Jahre)<br>'
+  return '<div style="background:#fff3cd;border:1px solid #e0a800;color:#7a5a00;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.85rem;"><b>🔋 Akku-Tausch fällig – Akkus mitnehmen!</b> (Einbau ≥ 4 Jahre)<br>'
     +l.map(function(x){return escHtml(x.label)+': '+escHtml(x.text);}).join('<br>')+'</div>';
 }
-function akkuFaelligPlain(gw,anl,checked){
-  return akkuFaelligList(gw,anl,checked).map(function(x){return x.label+': '+x.text;}).join('; ');
+function akkuFaelligPlain(gw,anl,checked,year,qi){
+  return akkuFaelligList(gw,anl,checked,year,qi).map(function(x){return x.label+': '+x.text;}).join('; ');
 }
 function akkuBtnHtml(scopeId,checked,isDone){
   var on=!!(checked&&checked['akkutausch_'+scopeId]);
@@ -3116,7 +3131,7 @@ function generateEmaProtokoll(slug,year,qi){
   var pages='<div class="page">'+head(1)+obj()+busTab()+mgTab(mgP1,'Prüfung der Meldegruppen')+akkuTab()+geraete()
     +'<h3>Prüfabschluss</h3><div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+esc(tf.bemerkungen||'')+'</div>'
     +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+esc(maengelTxt)+'</div>'
-    +(akkuFaelligPlain('EMA',anl,checked)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('EMA',anl,checked))+'</div>':'')
+    +(akkuFaelligPlain('EMA',anl,checked,year,qi)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('EMA',anl,checked,year,qi))+'</div>':'')
     +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+esc(tf.material||'')+'</div>'
     +(mgPages.length?'':sign())+'</div>';
   mgPages.forEach(function(list,i){
@@ -4758,7 +4773,7 @@ function generateProtokoll(slug,year,qi){
       +'<h3>Prüfabschluss</h3>'
       +'<div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+tf('bemerkungen')+'</div>'
       +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+tf('maengel')+'</div>'
-      +(akkuFaelligPlain('BMA',anl,checked)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('BMA',anl,checked))+'</div>':'')
+      +(akkuFaelligPlain('BMA',anl,checked,year,qi)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('BMA',anl,checked,year,qi))+'</div>':'')
       +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+tf('material')+'</div>'
       +unterschriften()
       +'</div>';
