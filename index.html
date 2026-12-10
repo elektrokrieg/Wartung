@@ -2079,8 +2079,40 @@ function renderMangelPopup(key){
     });
     row.appendChild(cb);
     var sp=document.createElement('span');sp.textContent=(i+1)+'. '+label;row.appendChild(sp);
+    if(i===1){
+      var ab=document.createElement('button');ab.type='button';ab.className='btn-secondary';
+      ab.style.cssText='margin-left:auto;padding:5px 10px;font-size:.78rem;border-radius:8px;';
+      ab.textContent='+ Auftrag hinzufügen';
+      ab.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();openAuftragAddDialog(o.slug);});
+      row.appendChild(ab);
+    }
     body.appendChild(row);
   });
+}
+function openAuftragAddDialog(slug){
+  var k=KUNDEN.find(function(x){return x.id===slug;});
+  if(!k)return;
+  var bg=document.createElement('div');bg.className='modal-bg';bg.style.zIndex='350';
+  bg.innerHTML='<div class="modal" style="max-width:420px;"><div class="modal-header"><h2 style="font-size:1rem;">Auftrag hinzufügen</h2><button class="modal-close">×</button></div>'
+    +'<div class="modal-body"><div class="form-group"><label>Auftragsnummer</label><input class="aa-nr" placeholder="Auftragsnummer" autocomplete="off"></div>'
+    +'<div class="form-group"><label>Link</label><input class="aa-url" type="url" placeholder="Teams- oder SharePoint-Link" autocomplete="off"></div>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;"><button class="btn-secondary aa-cancel">Abbrechen</button><button class="btn-primary aa-ok">Speichern</button></div></div></div>';
+  document.body.appendChild(bg);
+  function close(){bg.remove();}
+  bg.querySelector('.modal-close').addEventListener('click',close);
+  bg.querySelector('.aa-cancel').addEventListener('click',close);
+  bg.addEventListener('click',function(e){if(e.target===bg)close();});
+  bg.querySelector('.aa-ok').addEventListener('click',function(){
+    var nr=bg.querySelector('.aa-nr').value.trim(),url=bg.querySelector('.aa-url').value.trim();
+    if(!nr&&!url){toast('Bitte Nummer oder Link eintragen.','err');return;}
+    if(!k.auftraege)k.auftraege=[];
+    k.auftraege.push({nr:nr,url:url});
+    persistKunden();
+    close();
+    toast('✓ Auftrag hinzugefügt.','ok');
+    renderAll();
+  });
+  bg.querySelector('.aa-nr').focus();
 }
 function initMaengelField(){
   var ta=document.getElementById('maengelText');
