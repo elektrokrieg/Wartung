@@ -2999,7 +2999,7 @@ function generateEmaProtokoll(slug,year,qi){
   }
   function geraete(){
     var h='<h3>Geräteprüfung</h3><table class="pruef-table"><thead><tr><th>Prüfpunkt</th><th class="c" style="width:20mm;">In Ordnung</th><th style="width:50mm;">Festgestellte Mängel</th></tr></thead><tbody>';
-    EMA_GERAETE.forEach(function(g){h+='<tr><td class="lbl">'+esc(g[1])+'</td><td class="io-cell">'+(checked['ema_ger_'+g[0]]?'i.O.':'')+'</td><td class="maengel-cell"></td></tr>';});
+    EMA_GERAETE.forEach(function(g){h+='<tr><td class="lbl">'+esc(g[1])+'</td>'+(checked['ema_ger_'+g[0]]?'<td class="io-cell">i.O.</td>':'<td class="io-cell" style="color:#c00;">nicht i.O.</td>')+'<td class="maengel-cell"></td></tr>';});
     var ein=(anl.akkus||[]).map(function(k){return k.einbau;}).filter(Boolean)[0]||'';
     h+='<tr><td class="lbl">Akku-Einbaudatum</td><td class="c" colspan="2">'+(esc(ein)||'&nbsp;')+'</td></tr></tbody></table>';
     return h;
