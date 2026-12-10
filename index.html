@@ -133,6 +133,24 @@ a{color:inherit;text-decoration:none;}
 .gw-badge.rollover{border-style:dashed;}
 .gw-badge.done{color:#fff;}
 .gw-badge.done::before{content:'✓ ';}
+.maengel-badge{border:1px solid;border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:700;cursor:pointer;color:#fff;margin-left:auto;}
+.maengel-badge.m0{background:#d9534f;border-color:#d9534f;}
+.maengel-badge.m1{background:#e6b800;border-color:#e6b800;color:#222;}
+.maengel-badge.m2{background:#2f7bd8;border-color:#2f7bd8;}
+.maengel-badge.m3{background:#2e9e5b;border-color:#2e9e5b;}
+.maengel-head-btn{background:#d9534f;border:none;color:#fff;font-weight:700;font-size:.8rem;padding:5px 10px;border-radius:8px;cursor:pointer;}
+.maengel-head-btn[hidden]{display:none;}
+.maengel-box{margin-top:14px;padding:10px;border:1px solid #d9534f;border-radius:8px;background:rgba(217,83,79,.06);}
+.maengel-box label{display:block;font-weight:700;font-size:.85rem;margin-bottom:6px;color:#d9534f;}
+.maengel-box textarea{width:100%;box-sizing:border-box;min-height:70px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;font-family:inherit;resize:vertical;}
+.maengel-step{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);font-size:.92rem;}
+.maengel-step input{width:20px;height:20px;}
+.maengel-step.disabled{opacity:.4;}
+.maengel-text{white-space:pre-wrap;background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:12px;}
+.maengel-imgs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+.maengel-imgs img{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;background:var(--surface2);}
+.maengel-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;background:var(--surface2);}
+.maengel-dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;}
 .badge-hinweis{margin-left:4px;font-size:.85em;}
 .gw-badge sup{font-size:.65em;font-weight:700;margin-left:1px;}
 .gw-badge-grp{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;vertical-align:top;}
@@ -365,6 +383,7 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
 <div class="app-header">
   <h1>Wartungsübersicht</h1>
   <span id="syncStatus" class="off">Nicht verbunden</span>
+  <button class="maengel-head-btn" id="maengelHeadBtn" hidden></button>
   <button class="icon-btn" id="backupBtn" title="Backup herunterladen">💾</button>
   <button class="icon-btn" id="restoreBtn" title="Backup wiederherstellen">📂</button>
   <input type="file" id="restoreFile" accept=".json" style="display:none">
@@ -373,7 +392,7 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
 </div>
 
 <!-- Bestätigungs-Dialog -->
-<div class="modal-bg" id="confirmModal" hidden>
+<div class="modal-bg" id="confirmModal" hidden style="z-index:300;">
   <div class="modal" style="max-width:360px;">
     <div class="modal-header"><span id="confirmTitle">Löschen?</span></div>
     <div class="modal-body">
@@ -449,6 +468,10 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
       </div>
       <div id="warnBanner" class="warn-banner" hidden></div>
       <div id="checkItems"></div>
+      <div class="maengel-box" id="maengelBox">
+        <label for="maengelText">⚠ Mängel</label>
+        <textarea id="maengelText" placeholder="Festgestellte Mängel (leer lassen, wenn keine)"></textarea>
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn-vormerk" id="vormerkBtn">📌 Ich mache das</button>
@@ -459,6 +482,21 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
     </div>
   </div>
 </div>
+
+<!-- Mängel Modals -->
+<div class="modal-bg" id="maengelModal" hidden>
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header"><h2 id="maengelModalTitle" style="font-size:1rem;">Mängel</h2><button class="modal-close" id="maengelModalClose">×</button></div>
+    <div class="modal-body" id="maengelModalBody" style="max-height:75vh;overflow-y:auto;"></div>
+  </div>
+</div>
+<div class="modal-bg" id="maengelListModal" hidden>
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header"><h2 style="font-size:1rem;">Offene Mängel</h2><button class="modal-close" id="maengelListClose">×</button></div>
+    <div class="modal-body" id="maengelListBody" style="max-height:75vh;overflow-y:auto;"></div>
+  </div>
+</div>
+<div class="modal-bg" id="imgViewer" hidden style="z-index:400;"><img id="imgViewerImg" style="max-width:96vw;max-height:92vh;border-radius:8px;"></div>
 
 <!-- Letztes Protokoll Modal -->
 <div class="modal-bg" id="letztesProtModal" hidden>
@@ -1439,14 +1477,14 @@ function renderPlan(){
   var year=state.year,qi=state.quarter;
   // Filter: customers with something due (this quarter OR rollover) OR with open Aufträge
   var list=KUNDEN.filter(function(k){
-    return Object.keys(getDueGW(k,year,qi)).length>0||(k.auftraege&&k.auftraege.length>0);
+    return Object.keys(getDueGW(k,year,qi)).length>0||(k.auftraege&&k.auftraege.length>0)||hasOpenMaengel(k.id);
   });
   if(state.filterOpen){
     list=list.filter(function(k){
       var due=getDueGW(k,year,qi);
       var hasOpenGW=Object.keys(due).some(function(gw){return !getGWStatus(k.id,year,due[gw].srcQ,gw).done;});
       var auftragOnly=Object.keys(due).length===0&&(k.auftraege&&k.auftraege.length>0);
-      return hasOpenGW||auftragOnly;
+      return hasOpenGW||auftragOnly||hasOpenMaengel(k.id);
     });
   }
 
@@ -1508,7 +1546,7 @@ function renderPlan(){
     byOrt[ort].forEach(function(k){
       var due=getDueGW(k,year,qi);
       var auftragOnly=Object.keys(due).length===0&&(k.auftraege&&k.auftraege.length>0);
-      var allDone=!auftragOnly&&Object.keys(due).length>0&&Object.keys(due).every(function(gw){return getGWStatus(k.id,year,due[gw].srcQ,gw).done;});
+      var allDone=!auftragOnly&&!hasOpenMaengel(k.id)&&Object.keys(due).length>0&&Object.keys(due).every(function(gw){return getGWStatus(k.id,year,due[gw].srcQ,gw).done;});
       var nameDisplay=escHtml(k.objekt)+(k.zusatz?'<span class="kunde-zusatz"> – '+escHtml(k.zusatz)+'</span>':'');
       var wp=getVorgemerkt(k.id,String(year),qi);
       // Also check per-gewerk kollege (pick first one found)
@@ -1552,6 +1590,9 @@ function renderPlan(){
       if(k.auftraege&&k.auftraege.length){
         html+='<button class="gw-badge auftraege-badge" data-kid="'+escHtml(k.id)+'">📋 '+k.auftraege.length+' '+(k.auftraege.length>1?'Aufträge':'Auftrag')+'</button>';
       }
+      openMaengelList().filter(function(o){return o.slug===k.id;}).forEach(function(o){
+        html+='<button class="maengel-badge m'+(o.m.step||0)+'" data-mkey="'+escHtml(o.key)+'">Mängel '+escHtml(o.gw)+'</button>';
+      });
       html+='</div></div></div>';
     });
     html+='</div>';
@@ -1582,7 +1623,7 @@ function renderPlan(){
   // Card-right click → open detail
   document.getElementById('kundenListe').querySelectorAll('.kunde-card-right').forEach(function(area){
     area.addEventListener('click',function(e){
-      if(e.target.closest('.gw-badge')||e.target.closest('.auftraege-badge')||e.target.closest('.gw-faell-btn'))return;
+      if(e.target.closest('.gw-badge')||e.target.closest('.auftraege-badge')||e.target.closest('.gw-faell-btn')||e.target.closest('.maengel-badge'))return;
       var card=area.closest('.kunde-card');
       openKundeDetail(card.dataset.id);
     });
@@ -1816,7 +1857,255 @@ document.getElementById('kundeSaveBtn').addEventListener('click',function(){
   toast(_editKundeId?'Gespeichert.':'Kunde hinzugefügt.','ok');
 });
 
+
+// ── MÄNGEL ────────────────────────────────────────────────────
+var MAENGEL_KEY='wart_maengel_v1';
+var MAENGEL={};
+try{MAENGEL=JSON.parse(localStorage.getItem(MAENGEL_KEY)||'{}')||{};}catch(e){MAENGEL={};}
+var MAENGEL_STEPS=['Angebot erstellt','Auftrag erteilt','Auftrag erledigt','Auftrag abgerechnet'];
+var MAENGEL_COLORS=['#d9534f','#e6b800','#2f7bd8','#2e9e5b'];
+function mKey(slug,gw,year,qi){return slug+'|'+gw+'|'+year+'|'+qi;}
+function mangelIsOpen(m){return !!(m&&m.text&&m.text.trim()&&(m.step||0)<4);}
+function openMaengelList(){
+  var out=[];
+  Object.keys(MAENGEL).forEach(function(key){
+    var m=MAENGEL[key];
+    if(!mangelIsOpen(m))return;
+    var p=key.split('|');
+    if(!KUNDEN.some(function(k){return k.id===p[0];}))return;
+    out.push({key:key,slug:p[0],gw:p[1],year:parseInt(p[2],10),qi:parseInt(p[3],10),m:m});
+  });
+  return out;
+}
+function hasOpenMaengel(slug){return openMaengelList().some(function(o){return o.slug===slug;});}
+function saveMaengelLocal(){try{localStorage.setItem(MAENGEL_KEY,JSON.stringify(MAENGEL));}catch(e){}}
+function mergeMaengel(remote){
+  var pushNeeded=false;
+  Object.keys(remote||{}).forEach(function(k){
+    if(!MAENGEL[k]||(remote[k].upd||0)>(MAENGEL[k].upd||0))MAENGEL[k]=remote[k];
+  });
+  Object.keys(MAENGEL).forEach(function(k){
+    if(!remote||!remote[k]||(MAENGEL[k].upd||0)>(remote[k].upd||0))pushNeeded=true;
+  });
+  return pushNeeded;
+}
+var _maengelSaving=false,_maengelPending=false,_maengelTimer=null;
+function scheduleMaengelFlush(){
+  if(!ghIsConfigured())return;
+  clearTimeout(_maengelTimer);
+  _maengelTimer=setTimeout(function(){_flushMaengel();},1500);
+}
+function _flushMaengel(){
+  if(!ghIsConfigured())return Promise.resolve();
+  if(_maengelSaving){_maengelPending=true;return Promise.resolve();}
+  _maengelSaving=true;_maengelPending=false;
+  var path='wartung/maengel.json';
+  return _uploadPendingImages().then(function(){
+    return ghGetFile(path);
+  }).then(function(res){
+    if(res)mergeMaengel(res.payload);
+    saveMaengelLocal();
+    return ghPutFile(path,MAENGEL,'Mängel',res?res.sha:null);
+  }).then(function(){
+    _maengelSaving=false;
+    if(_maengelPending)return _flushMaengel();
+  }).catch(function(){
+    _maengelSaving=false;
+    queueFile('maengel');
+  });
+}
+function loadMaengel(){
+  if(!ghIsConfigured())return Promise.resolve();
+  return ghGetFile('wartung/maengel.json').then(function(res){
+    var push=false;
+    if(res)push=mergeMaengel(res.payload);else push=Object.keys(MAENGEL).length>0;
+    saveMaengelLocal();
+    if(push)scheduleMaengelFlush();
+  }).catch(function(){});
+}
+function touchMangel(key){
+  MAENGEL[key].upd=Date.now();
+  saveMaengelLocal();
+  updateMaengelHead();
+  scheduleMaengelFlush();
+}
+function setMangelText(slug,gw,year,qi,text){
+  var key=mKey(slug,gw,year,qi);
+  var m=MAENGEL[key];
+  if(!m){
+    if(!text.trim())return;
+    m=MAENGEL[key]={text:'',step:0,images:[],created:new Date().toISOString()};
+  }
+  m.text=text;
+  touchMangel(key);
+}
+// Bilder
+var IMG_MEM={};
+function _imgPending(){try{return JSON.parse(localStorage.getItem('wart_img_pending')||'[]');}catch(e){return[];}}
+function _setImgPending(a){try{localStorage.setItem('wart_img_pending',JSON.stringify(a));}catch(e){}}
+function _uploadPendingImages(){
+  var pend=_imgPending();
+  if(!pend.length||!ghIsConfigured())return Promise.resolve();
+  var chain=Promise.resolve();
+  pend.forEach(function(id){
+    chain=chain.then(function(){
+      var data=IMG_MEM[id]||localStorage.getItem('wart_img_'+id);
+      if(!data){_setImgPending(_imgPending().filter(function(x){return x!==id;}));return;}
+      var b64=data.split(',')[1];
+      return fetch('https://api.github.com/repos/'+ghConfig.owner+'/'+ghConfig.repo+'/contents/wartung/maengel-bilder/'+id,
+        {method:'PUT',headers:ghHeaders(),body:JSON.stringify({message:'Mangel-Bild',content:b64,branch:ghConfig.branch||'main'})})
+        .then(function(r){
+          if(r.ok||r.status===422){_setImgPending(_imgPending().filter(function(x){return x!==id;}));}
+          else throw new Error('img '+r.status);
+        });
+    });
+  });
+  return chain;
+}
+function getMangelImage(id){
+  if(IMG_MEM[id])return Promise.resolve(IMG_MEM[id]);
+  var c=null;try{c=localStorage.getItem('wart_img_'+id);}catch(e){}
+  if(c){IMG_MEM[id]=c;return Promise.resolve(c);}
+  if(!ghIsConfigured())return Promise.reject();
+  return fetch('https://api.github.com/repos/'+ghConfig.owner+'/'+ghConfig.repo+'/contents/wartung/maengel-bilder/'+id+'?ref='+encodeURIComponent(ghConfig.branch||'main'),
+    {headers:Object.assign({},ghHeaders(),{'Accept':'application/vnd.github.raw'})})
+    .then(function(r){if(!r.ok)throw new Error();return r.blob();})
+    .then(function(b){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){IMG_MEM[id]=fr.result;try{localStorage.setItem('wart_img_'+id,fr.result);}catch(e){}res(fr.result);};fr.readAsDataURL(b);});});
+}
+function downscaleImage(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      var max=1280,w=img.width,h=img.height;
+      if(Math.max(w,h)>max){var f=max/Math.max(w,h);w=Math.round(w*f);h=Math.round(h*f);}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject();};
+    img.src=url;
+  });
+}
+function addMangelImages(key,files){
+  var list=Array.prototype.slice.call(files);
+  list.reduce(function(chain,f){
+    return chain.then(function(){
+      return downscaleImage(f).then(function(data){
+        var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';
+        IMG_MEM[id]=data;
+        try{localStorage.setItem('wart_img_'+id,data);}catch(e){toast('Speicher voll – Bild wird nur hochgeladen, nicht lokal gesichert.','err');}
+        _setImgPending(_imgPending().concat([id]));
+        MAENGEL[key].images=(MAENGEL[key].images||[]).concat([id]);
+        touchMangel(key);
+      });
+    });
+  },Promise.resolve()).then(function(){renderMangelPopup(key);});
+}
+// Kopf-Button
+function updateMaengelHead(){
+  var b=document.getElementById('maengelHeadBtn');
+  if(!b)return;
+  var n=openMaengelList().length;
+  b.hidden=n===0;
+  b.textContent='⚠ '+n+' '+(n===1?'Mangel':'Mängel');
+}
+function maengelTitle(o){
+  var k=KUNDEN.find(function(x){return x.id===o.slug;});
+  return (k?k.ort+' – '+k.objekt+(k.zusatz?' ('+k.zusatz+')':''):o.slug);
+}
+function openMaengelListPopup(){
+  var body=document.getElementById('maengelListBody');
+  var list=openMaengelList().sort(function(a,b){return (maengelTitle(a)).localeCompare(maengelTitle(b));});
+  body.innerHTML='';
+  if(!list.length){body.innerHTML='<div style="color:var(--muted)">Keine offenen Mängel.</div>';}
+  list.forEach(function(o){
+    var row=document.createElement('div');row.className='maengel-row';
+    row.innerHTML='<span class="maengel-dot" style="background:'+MAENGEL_COLORS[o.m.step||0]+'"></span><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:.88rem;">'+escHtml(o.gw)+' · '+escHtml(maengelTitle(o))+'</div><div style="font-size:.78rem;color:var(--muted);">Q'+(o.qi+1)+' '+o.year+' · '+(o.m.step?escHtml(MAENGEL_STEPS[o.m.step-1]):'noch kein Angebot')+'</div><div style="font-size:.82rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(o.m.text.trim().split('\n')[0])+'</div></div>';
+    row.addEventListener('click',function(){document.getElementById('maengelListModal').hidden=true;openMangelPopup(o.key);});
+    body.appendChild(row);
+  });
+  document.getElementById('maengelListModal').hidden=false;
+}
+var _mangelOpenKey=null;
+function openMangelPopup(key){
+  _mangelOpenKey=key;
+  renderMangelPopup(key);
+  document.getElementById('maengelModal').hidden=false;
+}
+function renderMangelPopup(key){
+  var m=MAENGEL[key];
+  var modal=document.getElementById('maengelModal');
+  if(!m||!mangelIsOpen(m)){modal.hidden=true;_mangelOpenKey=null;renderAll();return;}
+  var p=key.split('|');
+  var o={slug:p[0],gw:p[1],year:parseInt(p[2],10),qi:parseInt(p[3],10)};
+  var step=m.step||0;
+  document.getElementById('maengelModalTitle').textContent='Mängel '+o.gw+' · '+maengelTitle(o);
+  var body=document.getElementById('maengelModalBody');
+  body.style.borderTop='4px solid '+MAENGEL_COLORS[step];
+  body.innerHTML='';
+  var meta=document.createElement('div');meta.style.cssText='font-size:.78rem;color:var(--muted);margin:8px 0;';
+  meta.textContent='Q'+(o.qi+1)+' '+o.year;body.appendChild(meta);
+  var t=document.createElement('div');t.className='maengel-text';t.textContent=m.text;body.appendChild(t);
+  var up=document.createElement('label');up.className='btn-secondary';up.style.cssText='display:inline-block;cursor:pointer;padding:8px 14px;border-radius:8px;';
+  up.innerHTML='📷 Bild hochladen<input type="file" accept="image/*" multiple style="display:none">';
+  up.querySelector('input').addEventListener('change',function(){if(this.files.length)addMangelImages(key,this.files);});
+  body.appendChild(up);
+  var gal=document.createElement('div');gal.className='maengel-imgs';
+  (m.images||[]).forEach(function(id){
+    var im=document.createElement('img');im.alt='';
+    getMangelImage(id).then(function(d){im.src=d;im.onclick=function(){document.getElementById('imgViewerImg').src=d;document.getElementById('imgViewer').hidden=false;};}).catch(function(){im.alt='Bild nicht verfügbar';});
+    gal.appendChild(im);
+  });
+  body.appendChild(gal);
+  MAENGEL_STEPS.forEach(function(label,i){
+    var row=document.createElement('label');
+    var enabled=(i===step)||(i===step-1);
+    row.className='maengel-step'+(enabled?'':' disabled');
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=i<step;cb.disabled=!enabled;
+    cb.addEventListener('change',function(){
+      if(i===step){
+        if(i===3){
+          confirmDialog('Mangel abgerechnet','Damit verschwindet der Mängel-Button. Wirklich als abgerechnet markieren?','Abgerechnet').then(function(ok){
+            if(!ok){cb.checked=false;return;}
+            m.step=4;touchMangel(key);toast('✓ Mangel abgeschlossen.','ok');renderMangelPopup(key);renderAll();
+          });
+          return;
+        }
+        m.step=i+1;
+      }else{m.step=i;}
+      touchMangel(key);renderMangelPopup(key);renderAll();
+    });
+    row.appendChild(cb);
+    var sp=document.createElement('span');sp.textContent=(i+1)+'. '+label;row.appendChild(sp);
+    body.appendChild(row);
+  });
+}
+function initMaengelField(){
+  var ta=document.getElementById('maengelText');
+  var m=state.modal;
+  if(!ta||!m)return;
+  var e=MAENGEL[mKey(m.slug,m.gw,m.year,m.qi)];
+  ta.value=(e&&e.text)||'';
+}
+document.getElementById('maengelText').addEventListener('input',function(){
+  var m=state.modal;if(!m)return;
+  setMangelText(m.slug,m.gw,m.year,m.qi,this.value);
+});
+document.getElementById('maengelHeadBtn').addEventListener('click',openMaengelListPopup);
+document.getElementById('maengelListClose').addEventListener('click',function(){document.getElementById('maengelListModal').hidden=true;});
+document.getElementById('maengelModalClose').addEventListener('click',function(){document.getElementById('maengelModal').hidden=true;renderAll();});
+document.getElementById('maengelModal').addEventListener('click',function(e){if(e.target===this){this.hidden=true;renderAll();}});
+document.getElementById('maengelListModal').addEventListener('click',function(e){if(e.target===this)this.hidden=true;});
+document.getElementById('imgViewer').addEventListener('click',function(){this.hidden=true;});
+document.getElementById('kundenListe').addEventListener('click',function(e){
+  var b=e.target.closest('.maengel-badge');
+  if(b){e.stopPropagation();openMangelPopup(b.dataset.mkey);}
+});
+
 function renderAll(){
+  updateMaengelHead();
   if(state.tab==='plan')renderPlan();
   else if(state.tab==='anlagen')renderAnlagenTab();
   else renderStamm();
@@ -1951,6 +2240,7 @@ function _openSimpleChecklist(slug,gw,srcQ){
     updateVormerk();
   };
 
+  initMaengelField();
   document.getElementById('checkModal').hidden=false;
   document.body.style.overflow='hidden';
 
@@ -2152,7 +2442,7 @@ document.getElementById('refreshBtn').addEventListener('click',function(){
   var btn=this;
   btn.classList.add('spinning');
   btn.disabled=true;
-  Promise.all([loadKunden(),loadVorgemerkt(),loadAnlagen(),loadFaelligkeit()]).then(function(){
+  Promise.all([loadKunden(),loadVorgemerkt(),loadAnlagen(),loadFaelligkeit(),loadMaengel()]).then(function(){
     return pullAndMerge();
   }).catch(function(){
     renderAll();
@@ -3129,6 +3419,7 @@ function openBmaChecklist(slug,gw,srcQ){
   // Vormerken
   setupVormerk(slug,gw,resolvedQ);
 
+  initMaengelField();
   document.getElementById('checkModal').hidden=false;
   document.body.style.overflow='hidden';
 
@@ -3863,6 +4154,7 @@ window.addEventListener('online',function(){
   if(offlineQueue.files.anlagen){promises.push(ghGetFile('wartung/anlagen.json').then(function(res){return ghPutFile('wartung/anlagen.json',ANLAGEN,'Anlagendaten (Offline-Sync)',res?res.sha:null);}));}
   if(offlineQueue.files.faelligkeit){promises.push(ghGetFile('wartung/faelligkeit.json').then(function(res){return ghPutFile('wartung/faelligkeit.json',FAELLIGKEIT,'Fälligkeit (Offline-Sync)',res?res.sha:null);}));}
   if(offlineQueue.files.vorgemerkt){promises.push(ghGetFile('wartung/vorgemerkt.json').then(function(res){return ghPutFile('wartung/vorgemerkt.json',VORGEMERKT,'Vorgemerkt (Offline-Sync)',res?res.sha:null);}));}
+  if(offlineQueue.files.maengel){promises.push(_flushMaengel());}
   if(offlineQueue.files.kunden){promises.push(ghGetFile('wartung/stammdaten.json').then(function(res){return ghPutFile('wartung/stammdaten.json',KUNDEN,'Stammdaten (Offline-Sync)',res?res.sha:null);}));}
   Promise.all(promises).then(function(){
     offlineQueue={slugs:{},files:{}};persistQueue();
@@ -3917,7 +4209,7 @@ function applyKontaktImport(){
   return changed;
 }
 if(ghIsConfigured()){
-  Promise.all([loadKunden(),loadVorgemerkt(),loadAnlagen(),loadFaelligkeit()]).then(function(){renamePolizei();applyKontaktImport();renderAll();});
+  Promise.all([loadKunden(),loadVorgemerkt(),loadAnlagen(),loadFaelligkeit(),loadMaengel()]).then(function(){renamePolizei();applyKontaktImport();renderAll();});
 }else{renamePolizei();applyKontaktImport();renderAll();}
 </script>
 </body>
