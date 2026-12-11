@@ -148,6 +148,10 @@ a{color:inherit;text-decoration:none;}
 .maengel-step.disabled{opacity:.4;}
 .maengel-text{white-space:pre-wrap;background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:12px;}
 .maengel-imgs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+.maengel-file{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);font-size:.8rem;cursor:pointer;max-width:100%;}
+.maengel-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+.maengel-thumb{position:relative;}
+.maengel-thumb .dl{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:5px;padding:2px 6px;font-size:.8rem;cursor:pointer;}
 .maengel-imgs img{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;background:var(--surface2);}
 .maengel-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;background:var(--surface2);}
 .maengel-dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;}
@@ -496,7 +500,7 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
     <div class="modal-body" id="maengelListBody" style="max-height:75vh;overflow-y:auto;"></div>
   </div>
 </div>
-<div class="modal-bg" id="imgViewer" hidden style="z-index:400;"><img id="imgViewerImg" style="max-width:96vw;max-height:92vh;border-radius:8px;"></div>
+<div class="modal-bg" id="imgViewer" hidden style="z-index:400;flex-direction:column;gap:10px;"><img id="imgViewerImg" style="max-width:96vw;max-height:84vh;border-radius:8px;"><button id="imgViewerDl" class="btn-primary" style="padding:8px 16px;border-radius:8px;">⬇ Herunterladen</button></div>
 
 <!-- Letztes Protokoll Modal -->
 <div class="modal-bg" id="letztesProtModal" hidden>
@@ -1997,18 +2001,43 @@ function downscaleImage(file){
     img.src=url;
   });
 }
+var MANGEL_MAX_FILE=15*1024*1024;
+function isImageId(id){return /\.(jpe?g|png|gif|webp)$/i.test(id);}
+function fileIcon(name){
+  var e=(name.split('.').pop()||'').toLowerCase();
+  if(e==='pdf')return '📕';
+  if(/^xls|^csv/.test(e))return '📗';
+  if(/^doc|^rtf|^txt/.test(e))return '📘';
+  if(/^ppt/.test(e))return '📙';
+  return '📄';
+}
+function readFileDataUrl(file){
+  return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsDataURL(file);});
+}
+function downloadMangelFile(id,name){
+  getMangelImage(id).then(function(d){
+    var a=document.createElement('a');a.href=d;a.download=name||id;
+    document.body.appendChild(a);a.click();a.remove();
+  }).catch(function(){toast('Datei nicht verfügbar (offline?).','err');});
+}
 function addMangelImages(key,files){
   var list=Array.prototype.slice.call(files);
   list.reduce(function(chain,f){
     return chain.then(function(){
-      return downscaleImage(f).then(function(data){
-        var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';
+      var isImg=/^image\//.test(f.type);
+      if(!isImg&&f.size>MANGEL_MAX_FILE){toast('„'+f.name+'“ ist größer als 15 MB und wurde übersprungen.','err');return;}
+      var prom=isImg?downscaleImage(f):readFileDataUrl(f);
+      return prom.then(function(data){
+        var ext=isImg?'jpg':((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin');
+        var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.'+ext;
         IMG_MEM[id]=data;
-        try{localStorage.setItem('wart_img_'+id,data);}catch(e){toast('Speicher voll – Bild wird nur hochgeladen, nicht lokal gesichert.','err');}
+        try{localStorage.setItem('wart_img_'+id,data);}catch(e){toast('Speicher voll – Datei wird nur hochgeladen, nicht lokal gesichert.','err');}
         _setImgPending(_imgPending().concat([id]));
-        MAENGEL[key].images=(MAENGEL[key].images||[]).concat([id]);
+        var m=MAENGEL[key];
+        m.images=(m.images||[]).concat([id]);
+        if(!isImg){m.fnames=m.fnames||{};m.fnames[id]=f.name;}
         touchMangel(key);
-      });
+      }).catch(function(){toast('„'+f.name+'“ konnte nicht gelesen werden.','err');});
     });
   },Promise.resolve()).then(function(){renderMangelPopup(key);});
 }
@@ -2058,14 +2087,25 @@ function renderMangelPopup(key){
   meta.textContent='Q'+(o.qi+1)+' '+o.year;body.appendChild(meta);
   var t=document.createElement('div');t.className='maengel-text';t.textContent=m.text;body.appendChild(t);
   var up=document.createElement('label');up.className='btn-secondary';up.style.cssText='display:inline-block;cursor:pointer;padding:8px 14px;border-radius:8px;';
-  up.innerHTML='📷 Bild hochladen<input type="file" accept="image/*" multiple style="display:none">';
+  up.innerHTML='📎 Bild / Datei hochladen<input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.txt,.ppt,.pptx" multiple style="display:none">';
   up.querySelector('input').addEventListener('change',function(){if(this.files.length)addMangelImages(key,this.files);});
   body.appendChild(up);
   var gal=document.createElement('div');gal.className='maengel-imgs';
   (m.images||[]).forEach(function(id){
+    if(!isImageId(id)){
+      var nm=(m.fnames&&m.fnames[id])||id;
+      var chip=document.createElement('div');chip.className='maengel-file';
+      chip.innerHTML='<b>'+fileIcon(nm)+'</b><span>'+escHtml(nm)+'</span><b>⬇</b>';
+      chip.onclick=function(){downloadMangelFile(id,nm);};
+      gal.appendChild(chip);return;
+    }
+    var wrap=document.createElement('div');wrap.className='maengel-thumb';
     var im=document.createElement('img');im.alt='';
-    getMangelImage(id).then(function(d){im.src=d;im.onclick=function(){document.getElementById('imgViewerImg').src=d;document.getElementById('imgViewer').hidden=false;};}).catch(function(){im.alt='Bild nicht verfügbar';});
-    gal.appendChild(im);
+    var nm2='Mangel-Bild-'+id;
+    var dl=document.createElement('button');dl.className='dl';dl.type='button';dl.textContent='⬇';dl.title='Herunterladen';
+    dl.onclick=function(ev){ev.stopPropagation();downloadMangelFile(id,nm2);};
+    getMangelImage(id).then(function(d){im.src=d;im.onclick=function(){document.getElementById('imgViewerImg').src=d;document.getElementById('imgViewerDl')._dl={id:id,name:nm2};document.getElementById('imgViewer').hidden=false;};}).catch(function(){im.alt='Bild nicht verfügbar';});
+    wrap.appendChild(im);wrap.appendChild(dl);gal.appendChild(wrap);
   });
   body.appendChild(gal);
   MAENGEL_STEPS.forEach(function(label,i){
@@ -2139,7 +2179,8 @@ document.getElementById('maengelListClose').addEventListener('click',function(){
 document.getElementById('maengelModalClose').addEventListener('click',function(){document.getElementById('maengelModal').hidden=true;renderAll();});
 document.getElementById('maengelModal').addEventListener('click',function(e){if(e.target===this){this.hidden=true;renderAll();}});
 document.getElementById('maengelListModal').addEventListener('click',function(e){if(e.target===this)this.hidden=true;});
-document.getElementById('imgViewer').addEventListener('click',function(){this.hidden=true;});
+document.getElementById('imgViewer').addEventListener('click',function(e){if(e.target.id==='imgViewerDl')return;this.hidden=true;});
+document.getElementById('imgViewerDl').addEventListener('click',function(e){e.stopPropagation();var d=this._dl;if(d)downloadMangelFile(d.id,d.name);});
 document.getElementById('kundenListe').addEventListener('click',function(e){
   var b=e.target.closest('.maengel-badge');
   if(b){e.stopPropagation();openMangelPopup(b.dataset.mkey);}
