@@ -1,4 +1,4 @@
-/* Wartungsübersicht · Service Worker v2.0 – Netzwerk zuerst, Cache nur als Offline-Fallback */
+/* Wartungsübersicht · Service Worker v2.0.1 – Netzwerk zuerst, Cache nur als Offline-Fallback */
 var CACHE_PREFIX='wartung-';
 var VERSION_URL='./version.json';
 var ASSETS=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
@@ -26,7 +26,18 @@ self.addEventListener('activate',function(e){
 function networkFirst(req,timeoutMs){
   return new Promise(function(resolve){
     var done=false;
-    function fallback(){return caches.match(req,{ignoreSearch:true}).then(function(c){return c||caches.match('./index.html');});}
+    function fallback(){
+      return caches.match(req,{ignoreSearch:true}).then(function(c){
+        if(c)return c;
+        return caches.keys().then(function(keys){
+          var chain=Promise.resolve(null);
+          keys.forEach(function(k){chain=chain.then(function(f){if(f)return f;return caches.open(k).then(function(cc){return cc.match('./index.html').then(function(x){return x||cc.match('./');});});});});
+          return chain;
+        });
+      }).then(function(c){
+        return c||new Response('<meta charset="utf-8"><body style="font-family:sans-serif;background:#1c2430;color:#fff;padding:30px"><h2>Offline noch nicht bereit</h2><p>Die App wurde noch nie mit Internet vollständig geladen. Bitte einmal mit Internet öffnen, 10 Sekunden warten und die App neu starten.</p>',{headers:{'Content-Type':'text/html;charset=utf-8'}});
+      });
+    }
     var t=setTimeout(function(){if(done)return;fallback().then(function(c){if(c&&!done){done=true;resolve(c);}});},timeoutMs);
     fetch(req,{cache:'no-store'}).then(function(r){
       if(done)return;
