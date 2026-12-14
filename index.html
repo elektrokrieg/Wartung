@@ -2191,7 +2191,7 @@ var APP_BUILD='3.6.1';
 // WICHTIG: Bei JEDER Änderung oben einen neuen Eintrag ergänzen (neueste zuerst) und APP_BUILD + version.json passend anheben.
 var CHANGELOG=[
   {version:'3.6.1',date:'14.12.2026',notes:[
-    'RWA-Checkliste: „Auf i.O.“ und „Zu i.O.“ sind zu einem Kästchen „i.O.“ zusammengefasst (Protokoll: eine Spalte „Auf / Zu“; bereits abgehakte Altdaten bleiben gültig)'
+    'RWA-Checkliste: „Auf i.O.“ und „Zu i.O.“ sind zu einem Kästchen „i.O.“ zusammengefasst (Protokoll: eine Spalte „i.O.“; bereits abgehakte Altdaten bleiben gültig)'
   ]},
   {version:'3.6.0',date:'14.12.2026',notes:[
     'BMA Anlagendaten bearbeiten: Melde- und Steuergruppen werden nach dem CSV-Import angezeigt und können manuell bearbeitet, gelöscht und hinzugefügt werden (auch bei weiteren Zentralen)',
@@ -4326,7 +4326,7 @@ function generateRwaProtokoll(slug,year,qi){
   }
   function kompHtml(zi,list,start,first){
     var P='z'+zi+'_';
-    var h='<h3>'+(first?'Prüfung der Meldegruppen':'Prüfung der Meldegruppen (Fortsetzung)')+'</h3><table><thead><tr><th style="width:16mm;">Grup.<br>Nr.</th><th>Meldelinie</th><th class="c" style="width:26mm;">Spannung<br>in V</th><th class="c" style="width:28mm;">Auf / Zu</th></tr></thead><tbody>';
+    var h='<h3>'+(first?'Prüfung der Meldegruppen':'Prüfung der Meldegruppen (Fortsetzung)')+'</h3><table><thead><tr><th style="width:16mm;">Grup.<br>Nr.</th><th>Meldelinie</th><th class="c" style="width:26mm;">Spannung<br>in V</th><th class="c" style="width:28mm;">i.O.</th></tr></thead><tbody>';
     list.forEach(function(k,i){
       var ki=start+i;
       h+='<tr'+(i%2?' class="grau"':'')+'><td class="mg-nr c">'+(ki+1)+'</td><td>'+esc(rwaKompName(k))+'</td><td class="c b">'+(v(P+'k'+ki+'_u')||'–')+'</td><td class="io">'+ioR(P+'k'+ki)+'</td></tr>';
@@ -4335,7 +4335,7 @@ function generateRwaProtokoll(slug,year,qi){
   }
   function motorHtml(zi,list,start,first,last){
     var P='z'+zi+'_';
-    var h='<h3>'+(first?'Prüfung der Motorgruppen':'Prüfung der Motorgruppen (Fortsetzung)')+'</h3><table><thead><tr><th style="width:16mm;">Motor<br>Nr.</th><th>Bezeichnung</th><th class="c" style="width:24mm;">Liniensp.<br>in V</th><th class="c" style="width:24mm;">Linienstrom<br>in A</th><th class="c" style="width:28mm;">Auf / Zu</th></tr></thead><tbody>';
+    var h='<h3>'+(first?'Prüfung der Motorgruppen':'Prüfung der Motorgruppen (Fortsetzung)')+'</h3><table><thead><tr><th style="width:16mm;">Motor<br>Nr.</th><th>Bezeichnung</th><th class="c" style="width:24mm;">Liniensp.<br>in V</th><th class="c" style="width:24mm;">Linienstrom<br>in A</th><th class="c" style="width:28mm;">i.O.</th></tr></thead><tbody>';
     list.forEach(function(k,i){
       var mi=start+i;
       h+='<tr'+(i%2?' class="grau"':'')+'><td class="mg-nr c">'+(mi+1)+'</td><td>'+esc(k.bezeichnung||'')+'</td><td class="c b">'+(v(P+'m'+mi+'_u')||'–')+'</td><td class="c b">'+(v(P+'m'+mi+'_i')||'–')+'</td><td class="io">'+ioR(P+'m'+mi)+'</td></tr>';
