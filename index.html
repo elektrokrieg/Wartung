@@ -2195,7 +2195,7 @@ var APP_BUILD='3.8.0';
 // WICHTIG: Bei JEDER Änderung oben einen neuen Eintrag ergänzen (neueste zuerst) und APP_BUILD + version.json passend anheben.
 var CHANGELOG=[
   {version:'3.8.0',date:'15.12.2026',notes:[
-    'RWA Anlagendaten: neue Komponente „Auslösung BMA“ (Button neben Handmelder, Rauchmelder, Lüftungstaster); in der Checkliste ohne Spannungsfeld, nur i.O.; im Protokoll als eigene Zeile'
+    'RWA Anlagendaten: neue Komponente „Auslösung BMA“ (Button neben Handmelder, Rauchmelder, Lüftungstaster); in Checkliste und Protokoll wie die anderen Komponenten mit Spannung und i.O.'
   ]},
   {version:'3.7.4',date:'15.12.2026',notes:[
     'Anlagendaten bearbeiten und Stammdaten bearbeiten: beim Schließen mit ✕ oder Abbrechen kommt eine Rückfrage, wenn es ungespeicherte Änderungen gibt'
@@ -4240,8 +4240,7 @@ function renderRwaCheckItems(anl,st,isDone){
     if((z.komponenten||[]).length){
       h+='<div class="chk-section-title">Meldegruppen – Spannung</div><div class="chk-messfeld-group">';
       z.komponenten.forEach(function(k,ki){
-        if(k.typ==='Auslösung BMA')h+='<div class="rwa-row"><div class="rwa-lbl">'+escHtml((ki+1)+' · '+rwaKompName(k))+'</div>'+cbi(P+'k'+ki+'_io','i.O.')+'</div>';
-        else h+=row((ki+1)+' · '+rwaKompName(k),P+'k'+ki+'_u','V')+cbi(P+'k'+ki+'_io','i.O.')+'</div>';
+        h+=row((ki+1)+' · '+rwaKompName(k),P+'k'+ki+'_u','V')+cbi(P+'k'+ki+'_io','i.O.')+'</div>';
       });
       h+='</div>';
     }
