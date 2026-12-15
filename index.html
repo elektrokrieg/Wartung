@@ -1487,7 +1487,7 @@ function openKundeDetail(slug){
       var col=GW_COLOR[gw]||'#555';
       var cls='gw-badge '+(st.done?'done':info.rollover?'offen rollover':(k.gewerke[gw].every(Boolean)?'offen':'offen kann'));
       var style=st.done?'background:'+col+';border-color:'+col+';':'border-color:'+col+';color:'+col+';';
-      var label=escHtml(gw)+(info.rollover?' <sup title="Überfällig aus Q'+(info.srcQ+1)+' – muss jetzt gemacht werden">⚠ muss</sup>':'');
+      var label=escHtml(gw)+(info.rollover?' <sup title="Überfällig aus Q'+(info.srcQ+1)+' – muss jetzt gemacht werden">⚠</sup>':'');
       label+=hinweisIcon(k.id,gw)+akkuIcon(k.id,gw,year,info.srcQ,st);
       if(!st.done&&st.kollege){label+='<span class="badge-vormerk-pin" title="Vorgemerkt von: '+escHtml(st.kollege)+'">📌</span>';}
       badgeHtml+='<button class="'+cls+'" style="'+style+'" data-kid="'+escHtml(k.id)+'" data-gw="'+escHtml(gw)+'" data-srcq="'+info.srcQ+'">'+label+'</button>';
@@ -1660,7 +1660,7 @@ function renderPlan(){
         var cls='gw-badge '+(st.done?'done':info.rollover?'offen rollover':(k.gewerke[gw].every(Boolean)?'offen':'offen kann'));
         var style=st.done?'background:'+col+';border-color:'+col+';'
           :'border-color:'+col+';color:'+col+';';
-        var label=escHtml(gw)+(info.rollover?' <sup title="Überfällig aus Q'+(info.srcQ+1)+' – muss jetzt gemacht werden">⚠ muss</sup>':'');
+        var label=escHtml(gw)+(info.rollover?' <sup title="Überfällig aus Q'+(info.srcQ+1)+' – muss jetzt gemacht werden">⚠</sup>':'');
       label+=hinweisIcon(k.id,gw)+akkuIcon(k.id,gw,year,info.srcQ,st);
         if(!st.done&&st.kollege){label+='<span class="badge-vormerk-pin" title="Vorgemerkt von: '+escHtml(st.kollege)+'">📌</span>';}
         var faellM=getFaelligkeit(k.id,gw,year,info.srcQ);
@@ -2198,7 +2198,7 @@ var CHANGELOG=[
     'Quartalsplan: Quartalswartungen (jedes Quartal fällig) sehen wieder normal aus; die Hervorhebung „muss“ / „kann warten“ gilt nur für Wartungen, die nicht jedes Quartal fällig sind'
   ]},
   {version:'3.7.0',date:'14.12.2026',notes:[
-    'Quartalsplan: überfällige Wartungen aus einem Vorquartal sind rot hervorgehoben („⚠ muss“); Wartungen des aktuellen Quartals sind gestrichelt und etwas blasser („kann noch ein Quartal warten“); Legende über der Liste'
+    'Quartalsplan: überfällige Wartungen aus einem Vorquartal sind rot hervorgehoben („⚠“); Wartungen des aktuellen Quartals sind gestrichelt und etwas blasser („kann noch ein Quartal warten“); Legende über der Liste'
   ]},
   {version:'3.6.4',date:'14.12.2026',notes:[
     'Fluchttür-Protokoll: erste Prüfspalte breiter, die Überschrift „Schließfunktion / Leichtgängigkeit / Sichtprüfung“ braucht eine Zeile weniger'
