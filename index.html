@@ -258,7 +258,7 @@ html,body{max-width:100%;overflow-x:hidden;}
 .gewerk-edit-grid{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
 .gewerk-edit-row{display:flex;align-items:center;gap:8px;padding:7px 10px;
   background:var(--surface2);border-radius:8px;}
-.gewerk-edit-row .gw-name{width:90px;font-size:.82rem;font-weight:600;}
+.gewerk-edit-row .gw-name{width:90px;font-size:.82rem;font-weight:600;overflow-wrap:anywhere;}
 .gewerk-edit-row .q-checks{display:flex;gap:10px;}
 .gewerk-edit-row .q-checks label{display:flex;align-items:center;gap:3px;font-size:.78rem;cursor:pointer;}
 .gewerk-edit-row .q-checks input{accent-color:var(--accent);cursor:pointer;}
@@ -758,7 +758,7 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
 </div>
 
 <div class="toast hidden" id="toast"></div>
-<footer class="app">Elektro Krieg Meiningen · <a href="#" onclick="appCacheReset();return false;" style="color:inherit;">App-Cache leeren &amp; neu laden</a> · <a href="#" onclick="showChangelog(false);return false;" style="color:inherit;">Was ist neu?</a> · Wartungsübersicht <span id="appVer">v3.9.6</span><span id="offlineState"></span></footer>
+<footer class="app">Elektro Krieg Meiningen · <a href="#" onclick="appCacheReset();return false;" style="color:inherit;">App-Cache leeren &amp; neu laden</a> · <a href="#" onclick="showChangelog(false);return false;" style="color:inherit;">Was ist neu?</a> · Wartungsübersicht <span id="appVer">v3.9.7</span><span id="offlineState"></span></footer>
 
 <script type="application/json" id="wartung-kunden">[{"id":"stb-service-center","ort":"Meiningen","objekt":"STB","zusatz":"Service-Center","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"apfelstaedt-pflegeheim-awo","ort":"Apfelstädt","objekt":"Pflegeheim","zusatz":"AWO","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"Fluchttür":[false,true,false,false],"RWA":[false,false,false,true]}},{"id":"asbach-kita-grundschule","ort":"Asbach","objekt":"Kita","zusatz":"Grundschule","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true],"RWA":[false,false,false,true]}},{"id":"bad-brueckenau-seniorenzentrum","ort":"Bad Brückenau","objekt":"Seniorenzentrum","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true],"RWA":[false,false,false,true],"Fluchttür":[false,false,false,true],"SWR":[false,false,false,true]}},{"id":"bad-langensalza-pflegeheim","ort":"Bad Langensalza","objekt":"Pflegeheim","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,true,false,false],"Fluchttür":[false,true,false,false]}},{"id":"bad-salzungen-str-der-einheit-bva-wohnblock","ort":"Bad Salzungen","objekt":"Str. der Einheit","zusatz":"BVA Wohnblock","hasBmaQ":false,"gewerke":{"RWA":[false,true,false,true]}},{"id":"bad-sulza-pflegeheim","ort":"Bad Sulza","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"Fluchttür":[false,true,false,false],"Sibel":[false,false,true,false]}},{"id":"bad-tabarz-seniorenzentrum","ort":"Bad Tabarz","objekt":"Seniorenzentrum","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false]}},{"id":"barchfeld-sport-und-mehrzweckhalle","ort":"Barchfeld","objekt":"Sport- und Mehrzweckhalle","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"bauerbach-schillermuseum","ort":"Bauerbach","objekt":"Schillermuseum","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true]}},{"id":"benshausen-grundschule","ort":"Benshausen","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"ELA":[true,false,false,false],"Sibel":[false,false,false,true],"EMA":[false,false,false,true]}},{"id":"bettenhausen-regelschule","ort":"Bettenhausen","objekt":"Regelschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[false,false,false,true],"EMA":[false,false,false,true]}},{"id":"bettenhausen-turnhalle","ort":"Bettenhausen","objekt":"Turnhalle","zusatz":"","hasBmaQ":false,"gewerke":{"BMA":[true,false,false,false],"Sibel":[false,false,false,true]}},{"id":"bibra-gemeinschaftsschule","ort":"Bibra","objekt":"Gemeinschaftsschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[true,false,false,false],"EMA":[true,false,false,false],"RWA":[false,false,false,true]}},{"id":"breitungen-regelschule","ort":"Breitungen","objekt":"Regelschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"EMA":[true,false,false,false],"Sibel":[false,false,true,false]}},{"id":"brotterode-grundschule","ort":"Brotterode","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[true,false,false,false],"EMA":[false,true,false,false]}},{"id":"dreissigacker-aifotec","ort":"Dreißigacker","objekt":"Aifotec","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"dreissigacker-lebenshilfe-wolfsgrube","ort":"Dreißigacker","objekt":"Lebenshilfe","zusatz":"Wolfsgrube","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"RWA":[true,false,false,false]}},{"id":"dreissigacker-pflegeheim-drk","ort":"Dreißigacker","objekt":"Pflegeheim","zusatz":"DRK","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SWR":[true,false,false,false],"RWA":[false,true,false,false],"Sibel":[false,false,false,true]}},{"id":"dreissigacker-mapal-ehemals-weisskopf","ort":"Dreißigacker","objekt":"MAPAL (ehemals Weisskopf)","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"dreissigacker-winkhaus","ort":"Dreißigacker","objekt":"Winkhaus","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"eisfeld-regelschule","ort":"Eisfeld","objekt":"Regelschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"exdorf-multifunktionsgebaeude","ort":"Exdorf","objekt":"Multifunktionsgebäude","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"fambach-grundschule","ort":"Fambach","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"floh-grundschule-regelschule","ort":"Floh","objekt":"Grundschule","zusatz":"Regelschule","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"frankenheim-grundschule","ort":"Frankenheim","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[false,false,true,false],"RWA":[false,false,false,true]}},{"id":"friedrichroda-pflegeheim","ort":"Friedrichroda","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"geisa-schloss","ort":"Geisa","objekt":"Schloss","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"RWA":[true,false,false,false],"ELA":[false,false,true,false],"SWR":[false,false,true,false]}},{"id":"graefinau-angstedt-pflegeheim","ort":"Gräfinau Angstedt","objekt":"Pflegeheim","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"hammelburg-seniorenzentrum","ort":"Hammelburg","objekt":"Seniorenzentrum","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-haus-35-37","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Haus 35-37","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false],"Sibel":[false,false,false,true]}},{"id":"hausen-roth-rhoen-park-hotel-rhoen-arena","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Rhön-Arena","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false]}},{"id":"hausen-roth-rhoen-park-hotel-th-zentrum","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"TH Zentrum","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-th-42-43-45-46","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"TH 42/43/45/46","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-th-21-22-23-24-25-31","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"TH 21/22, 23/24, 25/31","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-12-13-th1-th2","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"12+13+TH1+TH2","hasBmaQ":false,"gewerke":{"ELA":[true,true,true,true],"Sibel":[false,true,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-haus-21-22","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Haus 21+22","hasBmaQ":false,"gewerke":{"Sibel":[false,true,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-haus-23","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Haus 23","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"hausen-roth-rhoen-park-hotel-haus-42-44","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Haus 42-44","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"hausen-roth-rhoen-park-hotel-haus-45-47","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Haus 45-47","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false],"RWA":[false,false,true,false]}},{"id":"hausen-roth-rhoen-park-hotel-rudis-abenteuerland","ort":"Hausen-Roth","objekt":"Rhön-Park-Hotel","zusatz":"Rudis Abenteuerland","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false]}},{"id":"helba-feuerwehr","ort":"Helba","objekt":"Feuerwehr","zusatz":"","hasBmaQ":false,"gewerke":{"Sonstiges":[false,true,false,false]}},{"id":"heldburg-regelschule","ort":"Heldburg","objekt":"Regelschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[false,true,false,false],"Sibel":[false,false,true,false],"ELA":[false,false,false,true]}},{"id":"helmershausen-landhaus","ort":"Helmershausen","objekt":"Landhaus","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false],"SWR":[false,false,true,false]}},{"id":"henneberg-grundschule","ort":"Henneberg","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"henneberg-turnhalle","ort":"Henneberg","objekt":"Turnhalle","zusatz":"","hasBmaQ":false,"gewerke":{"BMA":[false,true,false,false]}},{"id":"herpf-grundschule","ort":"Herpf","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[true,false,false,false],"EMA":[false,false,true,false]}},{"id":"hildburghausen-gesundheitszentrum","ort":"Hildburghausen","objekt":"Gesundheitszentrum","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"hildburghausen-kreisarchiv","ort":"Hildburghausen","objekt":"Kreisarchiv","zusatz":"","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true]}},{"id":"hildburghausen-pflegeheim-awo","ort":"Hildburghausen","objekt":"Pflegeheim","zusatz":"AWO","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"hohenroth-caritas-schulen","ort":"Hohenroth","objekt":"Caritas Schulen","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false],"ELA":[true,false,false,false]}},{"id":"hungen-seniorenzentrum","ort":"Hungen","objekt":"Seniorenzentrum","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Fluchttür":[true,false,false,false],"Sibel":[false,false,false,true],"SWR":[false,false,false,true]}},{"id":"ilmenau-seniorenzentrum-am-huettenholz","ort":"Ilmenau","objekt":"Seniorenzentrum","zusatz":"Am Hüttenholz","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false]}},{"id":"ilmenau-seniorenzentrum-birkenhof","ort":"Ilmenau","objekt":"Seniorenzentrum","zusatz":"Birkenhof","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"ilmenau-seniorenzentrum-heinrich-hetz-str-1","ort":"Ilmenau","objekt":"Seniorenzentrum","zusatz":"Heinrich Hetz Str. 1","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"ilmenau-wohnhaus-prof-dr-stamm-str-3","ort":"Ilmenau","objekt":"Wohnhaus","zusatz":"Prof.-Dr.-Stamm Str. 3","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"ilmenau-wohnhaus-prof-dr-stamm-str-5","ort":"Ilmenau","objekt":"Wohnhaus","zusatz":"Prof.-Dr.-Stamm Str. 5","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"ilmenau-wohnhaus-str-d-friedens-36","ort":"Ilmenau","objekt":"Wohnhaus","zusatz":"Str. d. Friedens 36","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"ilmenau-wohnhaus-obertorstr-11","ort":"Ilmenau","objekt":"Wohnhaus","zusatz":"Obertorstr. 11","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"juechsen-kulturhaus","ort":"Jüchsen","objekt":"Kulturhaus","zusatz":"","hasBmaQ":false,"gewerke":{"BMA":[false,true,false,true]}},{"id":"kaltennordheim-germatrix","ort":"Kaltennordheim","objekt":"Germatrix","zusatz":"","hasBmaQ":false,"gewerke":{"EMA":[false,false,false,true]}},{"id":"kaltensundheim-gymnasium","ort":"Kaltensundheim","objekt":"Gymnasium","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"RWA":[true,false,false,false],"EMA":[true,false,false,false]}},{"id":"kaltensundheim-standesamt","ort":"Kaltensundheim","objekt":"Standesamt","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false],"EMA":[false,false,true,false]}},{"id":"kaltensundheim-turnhalle","ort":"Kaltensundheim","objekt":"Turnhalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,true,false],"RWA":[false,false,false,true]}},{"id":"kaltensundheim-wohnhaus","ort":"Kaltensundheim","objekt":"Wohnhaus","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"kaltenwestheim-mehrzweckhalle","ort":"Kaltenwestheim","objekt":"Mehrzweckhalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"kleinschmalkalden-service-wohnen","ort":"Kleinschmalkalden","objekt":"Service Wohnen","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"kuehndorf-kita","ort":"Kühndorf","objekt":"Kita","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"lengfurt-bghm","ort":"Lengfurt","objekt":"BGHM","zusatz":"","hasBmaQ":false,"gewerke":{}},{"id":"meiningen-alte-handwerkskammer","ort":"Meiningen","objekt":"Alte Handwerkskammer","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false]}},{"id":"meiningen-altes-stadtbad","ort":"Meiningen","objekt":"Altes Stadtbad","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false],"ELA":[false,false,true,false]}},{"id":"meiningen-altstadt-hotel","ort":"Meiningen","objekt":"Altstadt-Hotel","zusatz":"","hasBmaQ":false,"gewerke":{"BMA":[false,true,false,true]}},{"id":"meiningen-anwaltskanzlei-heller-rotter-schenk","ort":"Meiningen","objekt":"Anwaltskanzlei","zusatz":"Heller-Rotter-Schenk","hasBmaQ":false,"gewerke":{"EMA":[true,false,false,false]}},{"id":"meiningen-awg-utendorfer-84-90","ort":"Meiningen","objekt":"AWG","zusatz":"Utendorfer 84-90","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-awg-am-kiliansberg-25-35","ort":"Meiningen","objekt":"AWG","zusatz":"Am Kiliansberg 25-35","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-awg-am-kiliansberg-37-53","ort":"Meiningen","objekt":"AWG","zusatz":"Am Kiliansberg 37-53","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-awg-am-kiliansberg-44-70","ort":"Meiningen","objekt":"AWG","zusatz":"Am Kiliansberg 44-70","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-bbz-am-drachenberg","ort":"Meiningen","objekt":"BBZ","zusatz":"Am Drachenberg","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true],"RWA":[true,false,false,false]}},{"id":"meiningen-bbz-am-drachenberg-h1","ort":"Meiningen","objekt":"BBZ","zusatz":"Am Drachenberg H1","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SAA":[true,true,true,true]}},{"id":"meiningen-bbz-am-drachenberg-h2","ort":"Meiningen","objekt":"BBZ","zusatz":"Am Drachenberg H2","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SAA":[true,true,true,true]}},{"id":"meiningen-bbz-am-drachenberg-h3","ort":"Meiningen","objekt":"BBZ","zusatz":"Am Drachenberg H3","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SAA":[true,true,true,true],"RWA":[false,true,false,false]}},{"id":"meiningen-bbz-gartenstrasse","ort":"Meiningen","objekt":"BBZ","zusatz":"Gartenstraße","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[false,false,true,false],"RWA":[false,false,true,false]}},{"id":"meiningen-bielstein-2-a-c","ort":"Meiningen","objekt":"Bielstein 2 a-c","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false],"RWA":[false,false,true,false]}},{"id":"meiningen-bs-gesundh-soz","ort":"Meiningen","objekt":"BS","zusatz":"Gesundh + Soz","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[true,false,false,false],"RWA":[false,false,true,false],"ELA":[false,false,true,false]}},{"id":"meiningen-dampflok-erlebniswelt","ort":"Meiningen","objekt":"Dampflok Erlebniswelt","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"Fluchttür":[false,true,false,false],"Sibel":[false,false,false,true],"EMA":[false,false,false,true]}},{"id":"meiningen-dampflokwerk","ort":"Meiningen","objekt":"Dampflokwerk","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[false,true,false,true]}},{"id":"meiningen-eduard-fritze-str-5","ort":"Meiningen","objekt":"Eduard-Fritze-Str. 5","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false]}},{"id":"meiningen-einwohnermeldeamt","ort":"Meiningen","objekt":"Einwohnermeldeamt","zusatz":"","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true]}},{"id":"meiningen-ev-gymnasium","ort":"Meiningen","objekt":"Ev. Gymnasium","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[true,false,false,false],"Feststell":[true,false,false,false],"EMA":[true,false,false,false],"RWA":[false,false,true,false]}},{"id":"meiningen-ev-gymnasium-2","ort":"Meiningen","objekt":"Ev. Gymnasium","zusatz":"","hasBmaQ":false,"gewerke":{"Feststell":[false,false,false,true]}},{"id":"meiningen-fluramt","ort":"Meiningen","objekt":"Fluramt","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,true,false,false]}},{"id":"meiningen-foerderschule-anne-frank","ort":"Meiningen","objekt":"Förderschule","zusatz":"Anne Frank","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[true,false,false,false],"EMA":[true,false,false,false],"RWA":[false,false,true,false],"Feststell":[false,false,false,true]}},{"id":"meiningen-galerie-ada","ort":"Meiningen","objekt":"Galerie ADA","zusatz":"","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true]}},{"id":"meiningen-gelbe-gefahr","ort":"Meiningen","objekt":"gelbe Gefahr","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"meiningen-gemeinschaftsunterkunft","ort":"Meiningen","objekt":"Gemeinschaftsunterkunft","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"meiningen-grosses-palais","ort":"Meiningen","objekt":"Großes Palais","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[false,false,true,false]}},{"id":"meiningen-grundschule-ludwig-chronegk","ort":"Meiningen","objekt":"Grundschule","zusatz":"Ludwig Chronegk","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"ELA":[true,false,false,false],"Feststell":[true,false,false,false],"EMA":[true,false,false,false],"Sibel":[false,true,false,false]}},{"id":"meiningen-h-i-wuerzburg-heinrich-heine-str-1a-b","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heinrich-Heine-Str. 1a+b","hasBmaQ":false,"gewerke":{"Sonstiges":[true,false,false,false]}},{"id":"meiningen-h-i-wuerzburg-heimstr-21-sp-04","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heimstr. 21, Sp. 04","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-h-i-wuerzburg-heimstr-23-sp-04","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heimstr. 23, Sp. 04","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-h-i-wuerzburg-heimstr-25-sp-04","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heimstr. 25, Sp. 04","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-h-i-wuerzburg-heimstr-27-sp-06","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heimstr. 27, Sp. 06","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-h-i-wuerzburg-heimstr-29-sp-06","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heimstr. 29, Sp .06","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-h-i-wuerzburg-heimstr-31-sp-06","ort":"Meiningen","objekt":"H+I Würzburg","zusatz":"Heimstr. 31, Sp. 06","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-hallenbad-rohrer-stirn","ort":"Meiningen","objekt":"Hallenbad \"Rohrer Stirn\"","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"RWA":[false,false,true,false],"EMA":[false,false,true,false]}},{"id":"meiningen-haus-der-familie","ort":"Meiningen","objekt":"Haus der Familie","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false],"RWA":[false,true,false,false]}},{"id":"meiningen-henfling-gym","ort":"Meiningen","objekt":"Henfling - Gym","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"RWA":[false,false,true,false],"EMA":[false,false,false,true]}},{"id":"meiningen-jean-paul-schule","ort":"Meiningen","objekt":"Jean Paul Schule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[true,false,false,false]}},{"id":"meiningen-kammerspiele","ort":"Meiningen","objekt":"Kammerspiele","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,true,false,false]}},{"id":"meiningen-kfz-zulassungsstelle","ort":"Meiningen","objekt":"KfZ-Zulassungsstelle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"EMA":[true,false,false,false],"Sibel":[false,false,true,false],"Fluchttür":[false,false,true,false]}},{"id":"meiningen-kita-landsberger-str-fruehfoerderstelle","ort":"Meiningen","objekt":"Kita Landsberger Str.","zusatz":"Frühförderstelle","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Feststell":[true,false,false,false],"RWA":[false,false,true,false]}},{"id":"meiningen-kita-max-und-moritz","ort":"Meiningen","objekt":"Kita","zusatz":"Max und Moritz","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"Fluchttür":[true,false,false,false],"Feststell":[true,false,false,false]}},{"id":"meiningen-kita-werrahuepfer-im-park","ort":"Meiningen","objekt":"Kita Werrahüpfer","zusatz":"im Park","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true],"RWA":[false,false,false,true],"Fluchttür":[false,false,false,true],"Feststell":[false,false,false,true],"BMA":[false,false,false,true],"EMA":[false,false,false,true]}},{"id":"meiningen-landratsamt-haus-4","ort":"Meiningen","objekt":"Landratsamt","zusatz":"Haus 4","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,false,false,false],"Sibel":[false,false,false,true]}},{"id":"meiningen-landratsamt","ort":"Meiningen","objekt":"Landratsamt","zusatz":"","hasBmaQ":false,"gewerke":{"Sonstiges":[false,false,false,true]}},{"id":"meiningen-landratsamt-haus-3","ort":"Meiningen","objekt":"Landratsamt","zusatz":"Haus 3","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"meiningen-landwirtschaftsamt","ort":"Meiningen","objekt":"Landwirtschaftsamt","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,true,false,false]}},{"id":"meiningen-lebenshilfe-barbarastr-2","ort":"Meiningen","objekt":"Lebenshilfe","zusatz":"Barbarastr. 2","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"RWA":[true,false,false,false]}},{"id":"meiningen-multihalle","ort":"Meiningen","objekt":"Multihalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"RWA":[false,false,false,true]}},{"id":"meiningen-pflegeheim-awo","ort":"Meiningen","objekt":"Pflegeheim","zusatz":"AWO","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"Sibel":[false,true,false,false]}},{"id":"meiningen-pflegeheim-haus-lebenswert","ort":"Meiningen","objekt":"Pflegeheim","zusatz":"Haus Lebenswert","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Fluchttür":[true,false,false,false],"Feststell":[true,false,false,false],"Sibel":[false,true,false,false],"RWA":[false,false,true,false],"SWR":[false,false,false,true]}},{"id":"meiningen-polizei-haus-1","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 1","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true],"RWA":[false,false,false,true]}},{"id":"meiningen-polizei-haus-3","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 3","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[false,false,false,true]}},{"id":"meiningen-polizei-haus-4","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 4","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"meiningen-polizei-haus-5a","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 5a","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"meiningen-polizei-haus-5b","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 5b","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true],"RWA":[false,false,false,true]}},{"id":"meiningen-polizei-haus-6-ueber-kynast","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 6 (über Kynast)","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"meiningen-polizei-haus-8","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Haus 8","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"meiningen-polizei-turnhalle","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Turnhalle","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"meiningen-polizei-container-ueber-industriebau","ort":"Meiningen","objekt":"Bildungszentrum Thüringer Polizei","zusatz":"Container (über Industriebau)","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"meiningen-regelschule-am-pulverrasen","ort":"Meiningen","objekt":"Regelschule","zusatz":"Am Pulverrasen","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Feststell":[true,false,false,false],"Sibel":[false,false,true,false],"RWA":[false,false,false,true],"EMA":[false,false,false,true]}},{"id":"meiningen-regelschule-am-kiliansberg","ort":"Meiningen","objekt":"Regelschule","zusatz":"Am Kiliansberg","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[true,false,false,false],"Feststell":[false,true,false,false],"EMA":[false,false,true,false],"RWA":[false,false,false,true]}},{"id":"meiningen-seniorenzentrum-drk-henneberger-str","ort":"Meiningen","objekt":"Seniorenzentrum","zusatz":"DRK Henneberger Str.)","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true],"RWA":[false,false,false,true]}},{"id":"meiningen-seniorenzentrum-residenz-georg-ii","ort":"Meiningen","objekt":"Seniorenzentrum","zusatz":"Residenz Georg II","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"SWR":[true,false,false,false],"RWA":[false,false,false,true]}},{"id":"meiningen-sparkasse","ort":"Meiningen","objekt":"Sparkasse","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-stadtarchiv","ort":"Meiningen","objekt":"Stadtarchiv","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true]}},{"id":"meiningen-stadtwerke-buerogeb","ort":"Meiningen","objekt":"Stadtwerke","zusatz":"Bürogeb.","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[false,true,false,false],"Sibel":[false,false,true,false],"RWA":[false,false,true,false],"Feststell":[false,false,true,false]}},{"id":"meiningen-sued-thueringen-bahn","ort":"Meiningen","objekt":"Süd-Thüringen-Bahn","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"meiningen-tiefgarage-am-mittleren-rasen","ort":"Meiningen","objekt":"Tiefgarage","zusatz":"Am Mittleren Rasen","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"meiningen-turnhalle-am-drachenberg","ort":"Meiningen","objekt":"Turnhalle","zusatz":"Am Drachenberg","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[false,false,true,false]}},{"id":"meiningen-turnhalle-ludwig-chronegk","ort":"Meiningen","objekt":"Turnhalle","zusatz":"Ludwig Chronegk","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"meiningen-turnhalle-am-kiliansberg","ort":"Meiningen","objekt":"Turnhalle","zusatz":"Am Kiliansberg","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false],"RWA":[true,false,false,false]}},{"id":"meiningen-verkehrserziehungsgarten","ort":"Meiningen","objekt":"Verkehrserziehungsgarten","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"meiningen-villa-strupp","ort":"Meiningen","objekt":"Villa Strupp","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Feststell":[false,true,false,false],"RWA":[false,false,true,false],"Sibel":[false,false,false,true]}},{"id":"meiningen-volkshaus","ort":"Meiningen","objekt":"Volkshaus","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false],"RWA":[false,false,false,true]}},{"id":"meiningen-wbg-nonnenplan-7","ort":"Meiningen","objekt":"WBG","zusatz":"Nonnenplan 7","hasBmaQ":false,"gewerke":{"RWA":[false,true,false,false]}},{"id":"meiningen-wbg-toepfermarkt-8","ort":"Meiningen","objekt":"WBG","zusatz":"Töpfermarkt 8","hasBmaQ":false,"gewerke":{"RWA":[false,true,false,false]}},{"id":"meiningen-wbg-utendorfer-str-64","ort":"Meiningen","objekt":"WBG","zusatz":"Utendorfer Str. 64","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-4-14","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 4-14","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-16-26","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 16-26","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-28-38","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 28-38","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-11-19","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 11-19","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-21-29","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 21-29","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-31-39","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 31-39","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-steingraben-41-49","ort":"Meiningen","objekt":"WBG","zusatz":"Am Steingraben 41-49","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-utendorfer-str-50-52","ort":"Meiningen","objekt":"WBG","zusatz":"Utendorfer Str. 50-52","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-utendorfer-str-54-60","ort":"Meiningen","objekt":"WBG","zusatz":"Utendorfer Str. 54-60","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-wohnen-am-schloss","ort":"Meiningen","objekt":"WBG","zusatz":"Wohnen am Schloss","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-wbg-jerusalemer-str-12-22","ort":"Meiningen","objekt":"WBG","zusatz":"Jerusalemer Str. 12-22","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-kiliansberg-22-30","ort":"Meiningen","objekt":"WBG","zusatz":"Kiliansberg 22-30","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-jerusalemer-str-21","ort":"Meiningen","objekt":"WBG","zusatz":"Jerusalemer Str. 21","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-am-haselbusch-19-25","ort":"Meiningen","objekt":"WBG","zusatz":"Am Haselbusch 19-25","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-utendorfer-str-92-98","ort":"Meiningen","objekt":"WBG","zusatz":"Utendorfer Str. 92-98","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-utendorfer-str-108-114","ort":"Meiningen","objekt":"WBG","zusatz":"Utendorfer Str. 108-114","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wbg-utendorfer-str-72-82","ort":"Meiningen","objekt":"WBG","zusatz":"Utendorfer Str. 72-82","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"meiningen-wohnhaus-freitagsgasse-9-15","ort":"Meiningen","objekt":"Wohnhaus","zusatz":"Freitagsgasse 9-15","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-wohnhaus-am-drachenberg-5-5a","ort":"Meiningen","objekt":"Wohnhaus","zusatz":"Am Drachenberg 5+5a","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"meiningen-wohnheim-bbz","ort":"Meiningen","objekt":"Wohnheim","zusatz":"BBZ","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false]}},{"id":"meiningen-wohnpark-steinweg-bechsteinstr","ort":"Meiningen","objekt":"Wohnpark","zusatz":"Steinweg/Bechsteinstr.","hasBmaQ":false,"gewerke":{"RWA":[false,true,false,false]}},{"id":"mengesger-haemmern-awo-wohngemeinschaft","ort":"Mengesger. Hämmern","objekt":"AWO Wohngemeinschaft","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false]}},{"id":"niederwerrn-tiefgarage","ort":"Niederwerrn","objekt":"Tiefgarage","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"nuernberg-bg-holz-metall","ort":"Nürnberg","objekt":"BG Holz+Metall","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"oberhof-funktionsgebaeude-fallbach","ort":"Oberhof","objekt":"Funktionsgebäude Fallbach","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"oberhof-grundschule","ort":"Oberhof","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[false,false,true,false],"Sibel":[false,false,false,true]}},{"id":"obermassfeld-kita","ort":"Obermaßfeld","objekt":"Kita","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"obermassfeld-pflegeheim-kbo","ort":"Obermaßfeld","objekt":"Pflegeheim KBO","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"obermassfeld-regelschule","ort":"Obermaßfeld","objekt":"Regelschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[false,true,false,false],"EMA":[false,false,false,true]}},{"id":"ohrdruf-pflegeheim","ort":"Ohrdruf","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false],"Fluchttür":[false,false,true,false]}},{"id":"oldisleben-pflegeheim","ort":"Oldisleben","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"queinfeld-deko-messezentrum-halle1","ort":"Queinfeld","objekt":"Deko Messezentrum Halle1","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"queinfeld-deko-messezentrum-halle2","ort":"Queinfeld","objekt":"Deko Messezentrum Halle2","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"rippershausen-agrargesellschaft-herpf-mbh","ort":"Rippershausen","objekt":"Agrargesellschaft Herpf mbh","zusatz":"","hasBmaQ":false,"gewerke":{"EMA":[true,false,false,false]}},{"id":"roemhild-pflegeheim","ort":"Römhild","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,true,false],"RWA":[false,false,false,true]}},{"id":"schmalkalden-haus-am-tor","ort":"Schmalkalden","objekt":"Haus am Tor","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"schmalkalden-kita-mittelschmalkalden","ort":"Schmalkalden","objekt":"Kita","zusatz":"Mittelschmalkalden","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"schmalkalden-melanchton-gymnasium","ort":"Schmalkalden","objekt":"Melanchton Gymnasium","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[false,true,false,false],"Feststell":[false,true,false,false],"RWA":[false,false,false,true]}},{"id":"schmalkalden-pflegeheim-am-schloss","ort":"Schmalkalden","objekt":"Pflegeheim","zusatz":"Am Schloss","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[false,true,false,false],"Sibel":[false,false,true,false],"RWA":[false,false,true,false],"SWR":[false,false,false,true]}},{"id":"schmalkalden-pflegeheim-hoffnung-3","ort":"Schmalkalden","objekt":"Pflegeheim","zusatz":"Hoffnung 3","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,false]}},{"id":"schmalkalden-schule-renthofstrasse","ort":"Schmalkalden","objekt":"Schule Renthofstraße","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[true,false,false,false],"ELA":[true,false,false,false],"RWA":[false,false,false,true]}},{"id":"schmalkalden-sparkasse-altmarkt","ort":"Schmalkalden","objekt":"Sparkasse Altmarkt","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"schmalkalden-turnhalle-am-wlaperloh","ort":"Schmalkalden","objekt":"Turnhalle","zusatz":"Am Wlaperloh","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"schoenbrunn-pflegeheim-herbstsonne","ort":"Schönbrunn","objekt":"Pflegeheim","zusatz":"Herbstsonne","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"Fluchttür":[true,false,false,false]}},{"id":"schwallungen-berufschule-gesundheit-soziales","ort":"Schwallungen","objekt":"Berufschule","zusatz":"Gesundheit+Soziales","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,true,false],"RWA":[false,false,true,false]}},{"id":"schwallungen-turnhalle-gesundheit-soziales","ort":"Schwallungen","objekt":"Turnhalle","zusatz":"Gesundheit+Soziales","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[false,false,true,false]}},{"id":"schwebheim-weg-sr-rotter-str-11a-f","ort":"Schwebheim","objekt":"WEG Sr. Rotter-Str. 11a-f","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"schweinfurt-hadergasse-36","ort":"Schweinfurt","objekt":"Hadergasse 36","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"schweinfurt-pflegeheim","ort":"Schweinfurt","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"Fluchttür":[false,true,false,false],"Sibel":[false,false,true,false],"SWR":[false,false,true,false]}},{"id":"schweinfurt-studentenwohnheim","ort":"Schweinfurt","objekt":"Studentenwohnheim","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true],"RWA":[false,false,false,true]}},{"id":"schweinfurt-tiefgarage-vogelweide-71-83","ort":"Schweinfurt","objekt":"Tiefgarage","zusatz":"Vogelweide 71-83","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true],"RWA":[false,false,false,true]}},{"id":"schweinfurt-weg-apostelgasse-20","ort":"Schweinfurt","objekt":"WEG Apostelgasse 20","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"schweinfurt-wohnhaus-dittelbrunner-weg-2a-g","ort":"Schweinfurt","objekt":"Wohnhaus","zusatz":"Dittelbrunner Weg 2a-g","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"schweinfurt-wohnhaus-gunnar-gudrun-hiller","ort":"Schweinfurt","objekt":"Wohnhaus","zusatz":"Gunnar+Gudrun Hiller","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true]}},{"id":"steinach-pflegeheim","ort":"Steinach","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SWR":[true,false,false,false],"RWA":[false,true,false,false],"Feststell":[false,true,false,false],"Sibel":[false,false,false,true]}},{"id":"steinbach-hallenberg-ganztagsschule","ort":"Steinbach-Hallenberg","objekt":"Ganztagsschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SAA":[true,true,true,true],"EMA":[false,true,false,false],"Sibel":[false,false,true,false]}},{"id":"steinbach-hallenberg-mehrzweckhalle","ort":"Steinbach-Hallenberg","objekt":"Mehrzweckhalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"suhl-behoerdenhaus-friesenstr","ort":"Suhl","objekt":"Behördenhaus Friesenstr.","zusatz":"","hasBmaQ":false,"gewerke":{"Feststell":[false,true,false,false]}},{"id":"suhl-behoerdenzentrum-haus-2","ort":"Suhl","objekt":"Behördenzentrum","zusatz":"Haus 2","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true],"RWA":[false,true,false,false],"Feststell":[false,true,false,false]}},{"id":"suhl-behoerdenzentrum-haus-3","ort":"Suhl","objekt":"Behördenzentrum","zusatz":"Haus 3","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true]}},{"id":"suhl-grundschule-am-himmelreich","ort":"Suhl","objekt":"Grundschule","zusatz":"Am Himmelreich","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[true,false,false,false],"Feststell":[true,false,false,false]}},{"id":"suhl-grundschule-ringbergschule","ort":"Suhl","objekt":"Grundschule","zusatz":"Ringbergschule","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false]}},{"id":"suhl-hauptzollamt","ort":"Suhl","objekt":"Hauptzollamt","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[false,false,true,false]}},{"id":"suhl-thepra-kita-waldstrolche","ort":"Suhl","objekt":"Thepra Kita","zusatz":"Waldstrolche","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"suhl-kita-doellbergzwerge","ort":"Suhl","objekt":"Kita","zusatz":"Döllbergzwerge","hasBmaQ":false,"gewerke":{"Sibel":[true,false,false,false],"BMA":[true,false,false,false]}},{"id":"suhl-kita-kinderland","ort":"Suhl","objekt":"Kita","zusatz":"Kinderland","hasBmaQ":false,"gewerke":{"BMA":[false,false,true,false]}},{"id":"suhl-pflegeheim-hufelandstr-11","ort":"Suhl","objekt":"Pflegeheim","zusatz":"Hufelandstr. 11","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"suhl-waffenmuseum","ort":"Suhl","objekt":"Waffenmuseum","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,true,false,false]}},{"id":"suhl-wohnen-mit-klassenz-am-hohenloh","ort":"Suhl","objekt":"Wohnen mit Klassenz.","zusatz":"Am Hohenloh","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false],"Sibel":[false,true,false,false]}},{"id":"themar-turnhalle","ort":"Themar","objekt":"Turnhalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"trusetal-pflegeheim-haus-fuer-aeltere-buerger","ort":"Trusetal","objekt":"Pflegeheim","zusatz":"Haus für ältere Bürger","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,true,false,true]}},{"id":"untermassfeld-lebenshilfe-wiesengrund","ort":"Untermaßfeld","objekt":"Lebenshilfe","zusatz":"Wiesengrund","hasBmaQ":false,"gewerke":{"RWA":[false,false,false,true],"BMA":[false,false,false,true]}},{"id":"vachdorf-grundschule","ort":"Vachdorf","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[false,false,true,false],"EMA":[false,false,true,false]}},{"id":"vachdorf-kulturhaus","ort":"Vachdorf","objekt":"Kulturhaus","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,true,false],"RWA":[false,false,true,false]}},{"id":"vachdorf-turnhalle","ort":"Vachdorf","objekt":"Turnhalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"waldheim-seniorenzentrum","ort":"Waldheim","objekt":"Seniorenzentrum","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SWR":[true,false,false,false],"Sibel":[false,false,false,true]}},{"id":"walldorf-diakonie","ort":"Walldorf","objekt":"Diakonie","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"SWR":[false,false,false,true]}},{"id":"walldorf-grundschule","ort":"Walldorf","objekt":"Grundschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"EMA":[false,true,false,false],"Sibel":[false,false,false,true],"ELA":[false,false,false,true]}},{"id":"walldorf-kressehof","ort":"Walldorf","objekt":"Kressehof","zusatz":"","hasBmaQ":false,"gewerke":{"RWA":[true,false,false,false],"BMA":[true,false,false,false],"EMA":[true,false,false,false]}},{"id":"walldorf-turnhalle","ort":"Walldorf","objekt":"Turnhalle","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,false,true]}},{"id":"waltershausen-pflegeheim","ort":"Waltershausen","objekt":"Pflegeheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true]}},{"id":"wasungen-kita","ort":"Wasungen","objekt":"Kita","zusatz":"","hasBmaQ":false,"gewerke":{"BMA":[false,false,false,true]}},{"id":"wasungen-regelschule","ort":"Wasungen","objekt":"Regelschule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,true,false],"EMA":[false,false,true,false],"ELA":[false,false,false,true]}},{"id":"wasungen-turnhalle","ort":"Wasungen","objekt":"Turnhalle","zusatz":"","hasBmaQ":false,"gewerke":{"Sibel":[false,false,true,false],"BMA":[false,false,true,false]}},{"id":"wernshausen-kita","ort":"Wernshausen","objekt":"Kita","zusatz":"","hasBmaQ":false,"gewerke":{"Feststell":[false,false,true,false]}},{"id":"wernshausen-turnhalle","ort":"Wernshausen","objekt":"Turnhalle","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true],"Sibel":[true,false,false,false],"Feststell":[false,true,false,false],"RWA":[false,false,false,true],"ELA":[false,false,false,true]}},{"id":"wuerzburg-elisabeth-weber-schule","ort":"Würzburg","objekt":"Elisabeth- Weber Schule","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"RWA":[true,false,false,false],"ELA":[true,false,false,false]}},{"id":"zella-mehlis-bbz-suhl-zella-mehlis","ort":"Zella-Mehlis","objekt":"BBZ","zusatz":"Suhl/Zella-Mehlis","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"ELA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"zella-mehlis-bbz-gew-techn-turnhalle","ort":"Zella-Mehlis","objekt":"BBZ","zusatz":"Gew.-Techn. Turnhalle","hasBmaQ":false,"gewerke":{"BMA":[true,false,false,false]}},{"id":"zella-mehlis-feuerwehr","ort":"Zella-Mehlis","objekt":"Feuerwehr","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"EMA":[true,true,true,true]}},{"id":"zella-mehlis-grundschule-martin-luther","ort":"Zella-Mehlis","objekt":"Grundschule","zusatz":"Martin Luther","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"RWA":[true,false,false,false],"EMA":[true,false,false,false],"Sibel":[false,true,false,false],"ELA":[false,false,true,false]}},{"id":"zella-mehlis-gymnasium-heinrich-ehrhardt","ort":"Zella-Mehlis","objekt":"Gymnasium","zusatz":"Heinrich Ehrhardt","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false],"RWA":[true,false,false,false],"Feststell":[false,true,false,false]}},{"id":"zella-mehlis-mzh-an-der-schillerschule","ort":"Zella-Mehlis","objekt":"MZH","zusatz":"An der Schillerschule","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"zella-mehlis-pflegeheim-awo-bergblick","ort":"Zella-Mehlis","objekt":"Pflegeheim","zusatz":"AWO Bergblick","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,false]}},{"id":"zella-mehlis-sparkasse","ort":"Zella-Mehlis","objekt":"Sparkasse","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[false,false,false,true]}},{"id":"zella-mehlis-stadtmuseum","ort":"Zella-Mehlis","objekt":"Stadtmuseum","zusatz":"","hasBmaQ":false,"gewerke":{"EMA":[true,true,true,true]}},{"id":"zella-mehlis-turnhalle-heinrich-ehrhardt","ort":"Zella-Mehlis","objekt":"Turnhalle","zusatz":"Heinrich Ehrhardt","hasBmaQ":false,"gewerke":{"Sibel":[false,true,false,false],"BMA":[false,false,true,false]}},{"id":"zwenkau-alloheim","ort":"Zwenkau","objekt":"Alloheim","zusatz":"","hasBmaQ":true,"gewerke":{"BMA":[true,true,true,true],"Sibel":[true,false,false,true],"RWA":[false,true,false,false],"Fluchttür":[false,false,true,false],"Feststell":[false,false,true,false],"SWR":[false,false,false,true]}}]</script>
 
@@ -768,11 +768,11 @@ footer.app{text-align:center;padding:16px;font-size:.75rem;color:var(--muted);}
 // ── KONSTANTEN ────────────────────────────────────────────────
 var GH_KEY='wart_gh_config_v1',GH_SHA_KEY='wart_gh_sha_v1',ST_KEY='wart_status_v1',URL_KEY='wart_urls_v1',NAME_KEY='wart_myname_v1';
 var myName=localStorage.getItem(NAME_KEY)||'';
-var GEWERKE_ORDER=['BMA','EMA','ELA','RWA','Sibel','Fluchttür','Feststell','SWR','SAA','Sonstiges'];
+var GEWERKE_ORDER=['BMA','EMA','ELA','RWA','Sibel','Fluchttür','Feststell','SWR','Funkrauchmelder','SAA','Sonstiges'];
 var GW_COLOR={
   'BMA':'#e67e22','EMA':'#2980b9','ELA':'#8e44ad','RWA':'#16a085',
   'Sibel':'#c9a227','Fluchttür':'#27ae60','Feststell':'#c0392b',
-  'SWR':'#1abc9c','SAA':'#d35400','Sonstiges':'#7f8c8d'
+  'SWR':'#1abc9c','Funkrauchmelder':'#d63384','SAA':'#d35400','Sonstiges':'#7f8c8d'
 };
 var MONTH_SHORT=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 var CHECKLISTS={
@@ -784,6 +784,7 @@ var CHECKLISTS={
   'Fluchttür':['Platzhalter 1 – Fluchttür','Platzhalter 2 – Fluchttür'],
   'Feststell':['Platzhalter 1 – Feststellanlage','Platzhalter 2 – Feststellanlage'],
   'SWR':['Platzhalter 1 – SWR','Platzhalter 2 – SWR'],
+  'Funkrauchmelder':['Platzhalter 1 – Funkrauchmelder'],
   'SAA':['Platzhalter 1 – SAA-Wartung','Platzhalter 2 – SAA-Wartung','Platzhalter 3 – SAA-Wartung'],
   'Sonstiges':['Platzhalter 1 – Sonstiges']
 };
@@ -1031,6 +1032,7 @@ var BACKUP_PARTS=[
   {k:'sibelAnlagen',name:'Sicherheitsbeleuchtung-Anlagendaten (ohne Fotos)', get:function(){return SIBEL_ANLAGEN_CACHE;}, set:function(v){SIBEL_ANLAGEN_CACHE=v;saveSibelCache();}},
   {k:'ftAnlagen',   name:'Fluchttür-Anlagendaten', get:function(){return FT_ANLAGEN_CACHE;}, set:function(v){FT_ANLAGEN_CACHE=v;saveFtCache();}},
   {k:'fsAnlagen',   name:'Feststellanlagen-Anlagendaten', get:function(){return FS_ANLAGEN_CACHE;}, set:function(v){FS_ANLAGEN_CACHE=v;saveFsCache();}},
+  {k:'frmAnlagen',  name:'Funkrauchmelder-Anlagendaten', get:function(){return FRM_ANLAGEN_CACHE;}, set:function(v){FRM_ANLAGEN_CACHE=v;saveFrmCache();}},
   {k:'swrAnlagen',  name:'Schwesternruf-Anlagendaten (ohne Fotos)', get:function(){return SWR_ANLAGEN_CACHE;}, set:function(v){SWR_ANLAGEN_CACHE=v;saveSwrCache();}},
   {k:'sonAnlagen',  name:'Sonstiges-Anlagendaten', get:function(){return SON_ANLAGEN_CACHE;}, set:function(v){SON_ANLAGEN_CACHE=v;saveSonCache();}},
   {k:'schAnlagen',  name:'Schrankenanlagen-Daten', get:function(){return SCH_ANLAGEN_CACHE;}, set:function(v){SCH_ANLAGEN_CACHE=v;saveSchCache();}},
@@ -2193,7 +2195,7 @@ function downscaleImage(file){
     img.src=url;
   });
 }
-var APP_BUILD='3.9.6';
+var APP_BUILD='3.9.7';
 (function(){
   var el=document.getElementById('appVer');if(!el)return;
   el.textContent='v'+APP_BUILD;
@@ -2204,6 +2206,7 @@ var APP_BUILD='3.9.6';
 // ── PATCHNOTES ──
 // WICHTIG: Bei JEDER Änderung oben einen neuen Eintrag ergänzen (neueste zuerst) und APP_BUILD + version.json passend anheben.
 var CHANGELOG=[
+  {version:'3.9.7',date:'18.12.2026',notes:['Neu: Gewerk „Funkrauchmelder“ – Anlagendaten mit Gruppen/Gebäuden und beliebig vielen Meldern (Bereich + Ort), Checkliste je Melder (Alarmauslösung, Funkweitermeldung, Batterie, Sichtprüfung), A4-Protokoll; im Backup enthalten','EMA: Mehrere EMA-Zentralen je Kunde möglich (Bearbeiten → „+ weitere EMA-Zentrale“), mit eigener Checkliste, Akkutausch und Protokollseiten je Zentrale','BMA: Esser 8007 als Typ auswählbar','EMA: Typen/Versionen, die nicht im Dropdown stehen, gehen beim Bearbeiten nicht mehr verloren']},
   {version:'3.9.6',date:'17.12.2026',notes:[
     'Anlagendaten: neuer Filter nach Gewerk (z. B. nur BMA) – ein Klick auf die Kundenzeile öffnet dann direkt dieses Gewerk',
     'Anlagendaten: Häkchen „nur ohne Daten“ zeigt nur Kunden, bei denen für das gewählte Gewerk (oder irgendein Gewerk) noch keine Anlagendaten hinterlegt sind'
@@ -2731,6 +2734,11 @@ function openChecklist(slug,gw,srcQ){
     loadSwrAnlagen(slug).then(function(a){if(a)openSwrChecklist(slug,gw,resolvedQ);else _openSimpleChecklist(slug,gw,resolvedQ);});
     return;
   }
+  if(gw==='Funkrauchmelder'){
+    if(getFrmAnlagen(slug)){openFrmChecklist(slug,gw,resolvedQ);return;}
+    loadFrmAnlagen(slug).then(function(a){if(a)openFrmChecklist(slug,gw,resolvedQ);else _openSimpleChecklist(slug,gw,resolvedQ);});
+    return;
+  }
   if(gw==='Feststell'){
     if(getFsAnlagen(slug)){openFsChecklist(slug,gw,resolvedQ);return;}
     loadFsAnlagen(slug).then(function(a){if(a)openFsChecklist(slug,gw,resolvedQ);else _openSimpleChecklist(slug,gw,resolvedQ);});
@@ -3246,7 +3254,7 @@ function fmtMonth(ym){var m=/^(\d{4})-(\d{2})/.exec(ym||'');return m?m[2]+'/'+m[
 function akkuScopes(gw,anl){
   var out=[];
   if(!anl)return out;
-  if(gw==='EMA'){out.push({id:'ema',label:'Akkus',akkus:anl.akkus||[]});return out;}
+  if(gw==='EMA'){var ez=emaZ(anl);ez.forEach(function(z,zi){out.push({id:zi?'ema'+zi:'ema',label:ez.length>1?'Zentrale '+(zi+1)+(z.bez?' '+z.bez:''):'Akkus',akkus:z.akkus||[]});});return out;}
   if(gw==='ELA'){out.push({id:'ela',label:'Akkus',akkus:anl.akkus||[]});return out;}
   if(gw==='SWR'){var sz=swrZ(anl);sz.forEach(function(z,zi){out.push({id:'swr'+zi,label:sz.length>1?'Zentrale '+(zi+1):'Zentrale',akkus:z.akkus||[]});});return out;}
   if(gw==='RWA'){var rz=rwaZ(anl);rz.forEach(function(z,zi){out.push({id:'rwa'+zi,label:rz.length>1?'Zentrale '+(zi+1):'Zentrale',akkus:z.akkus||[]});});return out;}
@@ -3386,10 +3394,11 @@ function openEmaDetail(slug){
   document.body.style.overflow='hidden';
   if(!anl)loadEmaAnlagen(slug).then(function(a){if(a&&_anlMode==='EMA'&&_currentAnlSlug===slug)show(a);});
 }
-function buildEmaDetailHtml(a){
+function emaZ(a){return a?[a].concat(a.weitereZentralen||[]):[];}
+function buildEmaZDetail(a){
   function af(l,v){return '<div class="anl-field"><div class="anl-field-label">'+escHtml(l)+'</div><div class="anl-field-value'+(v?'':' empty')+'">'+escHtml(v||'–')+'</div></div>';}
   var h='<div class="anl-section"><div class="anl-section-title">Stammdaten</div><div class="anl-grid">';
-  h+=af('Hersteller',a.hersteller)+af('Serie',a.serie)+af('Typ',a.typ)+af('Version',a.version);
+  h+=(a.bez?af('Bezeichnung',a.bez):'')+af('Hersteller',a.hersteller)+af('Serie',a.serie)+af('Typ',a.typ)+af('Version',a.version);
   h+='</div></div>';
   if((a.akkus||[]).length){
     h+='<div class="anl-section"><div class="anl-section-title">Akkus</div><table class="anl-table"><thead><tr><th>#</th><th>Typ</th><th>Kapazität</th><th>Einbaudatum</th></tr></thead><tbody>';
@@ -3408,6 +3417,10 @@ function buildEmaDetailHtml(a){
     h+='</tbody></table>';
   }else h+='<div style="color:var(--muted);padding:.5rem 0;font-size:.9em;">Noch keine Meldegruppen hinterlegt.</div>';
   return h+'</div>';
+}
+function buildEmaDetailHtml(a){
+  var zs=emaZ(a);if(zs.length<2)return buildEmaZDetail(a);
+  return zs.map(function(z,zi){return '<div style="font-weight:800;font-size:1rem;margin:'+(zi?'18px':'0')+' 0 6px;padding:6px 8px;background:var(--surface2,#eef);border-radius:6px;">Zentrale '+(zi+1)+(z.bez?' – '+escHtml(z.bez):'')+'</div>'+buildEmaZDetail(z);}).join('');
 }
 
 function emaAkkuRow(ak){
@@ -3433,88 +3446,117 @@ function emaMgRow(m){
     +'<input type="number" placeholder="Teiln." value="'+escHtml(m.teilnehmer!=null?String(m.teilnehmer):'')+'" data-emg-tn="1" style="max-width:80px;">'
     +'<button class="anl-remove-btn" onclick="removeListItem(this.parentElement)">✕</button></div>';
 }
-function emaAdd(listId,kind){
-  var list=document.getElementById(listId);
+function emaAdd(btn,kind){
+  var list=btn.previousElementSibling;
   var d=document.createElement('div');
   d.innerHTML=kind==='akku'?emaAkkuRow({typ:'Sun'}):kind==='bus'?emaBusRow():emaMgRow();
   list.appendChild(d.firstChild);
 }
 function emaOpts(arr,cur,empty){
   var h=empty?'<option value="">–</option>':'';
-  arr.forEach(function(x){h+='<option value="'+escHtml(x)+'"'+(cur===x?' selected':'')+'>'+escHtml(x)+'</option>';});
+  var l=arr.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);
+  l.forEach(function(x){h+='<option value="'+escHtml(x)+'"'+(cur===x?' selected':'')+'>'+escHtml(x)+'</option>';});
   return h;
 }
-function buildEmaEditForm(slug,a){
+function emaZBlock(zi,a){
   a=a||{};
+  var hst=a.hersteller||'Honeywell';
+  var h='<div class="ema-z anl-edit-section" style="border:1px solid var(--border,#ccc);border-radius:8px;padding:8px;margin-bottom:10px;">';
+  h+='<div class="anl-edit-section-title" style="display:flex;justify-content:space-between;align-items:center;"><span class="ema-z-title">Zentrale '+(zi+1)+'</span>'+(zi?'<button type="button" class="anl-remove-btn" onclick="emaRemoveZ(this)">✕</button>':'')+'</div>';
+  h+='<div class="anl-edit-row"><label>Bezeichnung</label><input type="text" class="ema-bez" placeholder="optional, z.B. Bürogebäude / Werkstatt" value="'+escHtml(a.bez||'')+'"></div>';
+  h+='<div class="anl-edit-row"><label>Hersteller</label><select class="ema-hst" onchange="emaUpdSel(this,1)">'+emaOpts(Object.keys(EMA_TYPEN),hst)+'</select></div>';
+  h+='<div class="anl-edit-row ema-serie-row"><label>Serie</label><select class="ema-serie" onchange="emaUpdSel(this,2)"></select></div>';
+  h+='<div class="anl-edit-row"><label>Typ / Modell</label><select class="ema-typ"></select></div>';
+  h+='<div class="anl-edit-row ema-version-row"><label>Version</label><select class="ema-version"></select></div>';
+  h+='<div class="anl-edit-section-title" style="margin-top:10px;">Akkus</div><div class="ema-akku-list">';
+  (a.akkus||[]).forEach(function(k){h+=emaAkkuRow(k);});
+  h+='</div><button type="button" class="anl-add-btn" onclick="emaAdd(this,\'akku\')">+ Akku hinzufügen</button>';
+  h+='<div class="anl-edit-section-title" style="margin-top:10px;">Bus-Anschlüsse</div><div class="ema-bus-list">';
+  (a.bus||[]).forEach(function(b){h+=emaBusRow(b);});
+  h+='</div><button type="button" class="anl-add-btn" onclick="emaAdd(this,\'bus\')">+ Bus-Anschluss hinzufügen</button>';
+  h+='<div class="anl-edit-section-title" style="margin-top:10px;">Meldegruppen</div><div class="ema-mg-list">';
+  (a.meldegruppen||[]).forEach(function(m){h+=emaMgRow(m);});
+  h+='</div><button type="button" class="anl-add-btn" onclick="emaAdd(this,\'mg\')">+ Meldegruppe hinzufügen</button>';
+  return h+'</div>';
+}
+function buildEmaEditForm(slug,a){
   var h='<div class="anl-edit-form">';
   h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Zuordnung</div><div class="anl-edit-row"><label>Kunde</label><select id="emaKunde">';
   KUNDEN.forEach(function(k){h+='<option value="'+escHtml(k.id)+'"'+(k.id===slug?' selected':'')+'>'+escHtml(k.ort+' – '+k.objekt+(k.zusatz?' ('+k.zusatz+')':''))+'</option>';});
-  h+='</select></div></div>';
-  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Anlage</div>';
-  var hst=a.hersteller||'Honeywell';
-  h+='<div class="anl-edit-row"><label>Hersteller</label><select id="emaHersteller" onchange="emaUpdSel(1)">'+emaOpts(Object.keys(EMA_TYPEN),hst)+'</select></div>';
-  h+='<div class="anl-edit-row" id="emaSerieRow"><label>Serie</label><select id="emaSerie" onchange="emaUpdSel(2)"></select></div>';
-  h+='<div class="anl-edit-row"><label>Typ / Modell</label><select id="emaTyp"></select></div>';
-  h+='<div class="anl-edit-row" id="emaVersionRow"><label>Version</label><select id="emaVersion"></select></div>';
-  h+='</div>';
-  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Akkus</div><div id="emaAkkuList">';
-  (a.akkus||[]).forEach(function(k){h+=emaAkkuRow(k);});
-  h+='</div><button class="anl-add-btn" onclick="emaAdd(\'emaAkkuList\',\'akku\')">+ Akku hinzufügen</button></div>';
-  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Bus-Anschlüsse</div><div id="emaBusList">';
-  (a.bus||[]).forEach(function(b){h+=emaBusRow(b);});
-  h+='</div><button class="anl-add-btn" onclick="emaAdd(\'emaBusList\',\'bus\')">+ Bus-Anschluss hinzufügen</button></div>';
-  h+='<div class="anl-edit-section"><div class="anl-edit-section-title">Meldegruppen</div><div id="emaMgList">';
-  (a.meldegruppen||[]).forEach(function(m){h+=emaMgRow(m);});
-  h+='</div><button class="anl-add-btn" onclick="emaAdd(\'emaMgList\',\'mg\')">+ Meldegruppe hinzufügen</button></div>';
-  h+='</div>';
+  h+='</select></div></div><div id="emaZList">';
+  var zs=a?emaZ(a):[{}];
+  zs.forEach(function(z,zi){h+=emaZBlock(zi,z);});
+  h+='</div><button type="button" class="anl-add-btn" onclick="emaAddZ()">+ weitere EMA-Zentrale hinzufügen</button></div>';
   return h;
 }
-// level 0=init, 1=Hersteller geändert, 2=Serie geändert
-function emaUpdSel(level,init){
-  var hst=document.getElementById('emaHersteller').value;
-  var serSel=document.getElementById('emaSerie');
+// level 1=Hersteller geändert, 2=Serie geändert
+function emaUpdSel(el,level,init){
+  var box=el.closest('.ema-z');
+  var hst=box.querySelector('.ema-hst').value;
+  var serSel=box.querySelector('.ema-serie');
   var cur=init||{};
   if(level<=1){
-    var serien=Object.keys(EMA_TYPEN[hst]).filter(Boolean);
+    var serien=Object.keys(EMA_TYPEN[hst]||{}).filter(Boolean);
     serSel.innerHTML=emaOpts(serien,cur.serie||'');
-    document.getElementById('emaSerieRow').style.display=serien.length?'':'none';
+    box.querySelector('.ema-serie-row').style.display=serien.length?'':'none';
   }
   var serie=serSel.value||'';
-  var def=EMA_TYPEN[hst][serie]||EMA_TYPEN[hst][''];
-  if(!def)return;
-  document.getElementById('emaTyp').innerHTML=emaOpts(def.typen,cur.typ||'');
-  var vs=document.getElementById('emaVersion');
-  vs.innerHTML=emaOpts(def.versionen,cur.version||'',true);
-  document.getElementById('emaVersionRow').style.display=def.versionen.length?'':'none';
+  var def=(EMA_TYPEN[hst]||{})[serie]||(EMA_TYPEN[hst]||{})['']||{typen:[],versionen:[]};
+  box.querySelector('.ema-typ').innerHTML=emaOpts(def.typen,cur.typ||'');
+  box.querySelector('.ema-version').innerHTML=emaOpts(def.versionen,cur.version||'',true);
+  box.querySelector('.ema-version-row').style.display=(def.versionen.length||cur.version)?'':'none';
+}
+function emaAddZ(){
+  var list=document.getElementById('emaZList'),n=list.querySelectorAll('.ema-z').length;
+  var d=document.createElement('div');d.innerHTML=emaZBlock(n,{akkus:[{typ:'Sun',kapazitaet:'',einbau:''}]});
+  var box=d.firstChild;list.appendChild(box);
+  emaUpdSel(box.querySelector('.ema-hst'),1,{});
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function emaRemoveZ(btn){
+  var box=btn.closest('.ema-z');if(!box)return;
+  confirmDialog('Zentrale entfernen?','Die Daten dieser Zentrale werden beim Speichern gelöscht.','Entfernen').then(function(ok){
+    if(!ok)return;box.remove();
+    document.querySelectorAll('#emaZList .ema-z-title').forEach(function(t,i){t.textContent='Zentrale '+(i+1);});
+  });
 }
 function openEmaEditModal(slug){
   _anlEditMode='EMA';_currentAnlSlug=slug||'';
   var a=slug?getEmaAnlagen(slug):null;
   document.getElementById('anlEditTitle').textContent=a?'EMA-Anlagendaten bearbeiten':'EMA-Anlage anlegen';
   document.getElementById('anlEditBody').innerHTML=buildEmaEditForm(slug,a);
-  emaUpdSel(1,a||{});
+  var zs=a?emaZ(a):[{}];
+  document.querySelectorAll('#emaZList .ema-z').forEach(function(box,i){emaUpdSel(box.querySelector('.ema-hst'),1,zs[i]||{});});
   document.getElementById('anlEditModal').hidden=false;
   document.body.style.overflow='hidden';
+}
+function emaReadZ(box){
+  function g(c,row){if(row){var r=box.querySelector(row);if(r&&r.style.display==='none')return '';}var e=box.querySelector(c);return e?e.value.trim():'';}
+  var z={},bez=g('.ema-bez');if(bez)z.bez=bez;
+  z.hersteller=g('.ema-hst');z.serie=g('.ema-serie','.ema-serie-row');z.typ=g('.ema-typ');z.version=g('.ema-version','.ema-version-row');
+  z.akkus=[];z.bus=[];z.meldegruppen=[];
+  box.querySelectorAll('.ema-akku-list .anl-edit-list-item').forEach(function(el){
+    var t=el.querySelector('[data-akku-typ]').value.trim();if(!t)return;
+    z.akkus.push({typ:t,kapazitaet:el.querySelector('[data-akku-kap]').value.trim(),einbau:el.querySelector('[data-akku-einbau]').value.trim()});
+  });
+  box.querySelectorAll('.ema-bus-list .anl-edit-list-item').forEach(function(el){
+    z.bus.push({bus:parseInt(el.querySelector('[data-bus-nr]').value,10)||1,name:el.querySelector('[data-bus-name]').value.trim()});
+  });
+  box.querySelectorAll('.ema-mg-list .anl-edit-list-item').forEach(function(el){
+    var nr=el.querySelector('[data-emg-nr]').value.trim();if(!nr)return;
+    var tn=parseInt(el.querySelector('[data-emg-tn]').value,10);
+    z.meldegruppen.push({nr:/^\d+$/.test(nr)?parseInt(nr,10):nr,bezeichnung:el.querySelector('[data-emg-bez]').value.trim(),teilnehmer:isNaN(tn)?null:tn});
+  });
+  return z;
 }
 function saveEmaEdit(){
   var slug=document.getElementById('emaKunde').value;
   if(!slug){showToast('Kein Kunde ausgewählt.');return;}
   var orig=_currentAnlSlug;
-  function gv(id){var e=document.getElementById(id);return e&&e.parentElement.style.display!=='none'?e.value.trim():'';}
-  var a={slug:slug,hersteller:gv('emaHersteller'),serie:gv('emaSerie'),typ:gv('emaTyp'),version:gv('emaVersion'),akkus:[],bus:[],meldegruppen:[]};
-  document.querySelectorAll('#emaAkkuList .anl-edit-list-item').forEach(function(el){
-    var t=el.querySelector('[data-akku-typ]').value.trim();if(!t)return;
-    a.akkus.push({typ:t,kapazitaet:el.querySelector('[data-akku-kap]').value.trim(),einbau:el.querySelector('[data-akku-einbau]').value.trim()});
-  });
-  document.querySelectorAll('#emaBusList .anl-edit-list-item').forEach(function(el){
-    var n=el.querySelector('[data-bus-name]').value.trim();
-    a.bus.push({bus:parseInt(el.querySelector('[data-bus-nr]').value,10)||1,name:n});
-  });
-  document.querySelectorAll('#emaMgList .anl-edit-list-item').forEach(function(el){
-    var nr=el.querySelector('[data-emg-nr]').value.trim();if(!nr)return;
-    var tn=parseInt(el.querySelector('[data-emg-tn]').value,10);
-    a.meldegruppen.push({nr:/^\d+$/.test(nr)?parseInt(nr,10):nr,bezeichnung:el.querySelector('[data-emg-bez]').value.trim(),teilnehmer:isNaN(tn)?null:tn});
-  });
+  var zs=[];document.querySelectorAll('#emaZList .ema-z').forEach(function(box){zs.push(emaReadZ(box));});
+  if(!zs.length){showToast('Mindestens eine Zentrale nötig.');return;}
+  var a=Object.assign({slug:slug},zs[0]);
+  if(zs.length>1)a.weitereZentralen=zs.slice(1);
   EMA_ANLAGEN_CACHE[slug]=a;
   if(orig&&orig!==slug)delete EMA_ANLAGEN_CACHE[orig];
   saveEmaCache();
@@ -3550,26 +3592,30 @@ function renderEmaCheckItems(anl,st,isDone){
     var c=!!checked[pid];
     return '<div class="check-item'+(c?' checked':'')+'" data-bma-pid="'+escHtml(pid)+'"><input type="checkbox" id="bci_'+escHtml(pid)+'"'+(c?' checked':'')+dis+'><label for="bci_'+escHtml(pid)+'">'+escHtml(text)+'</label></div>';
   }
-  var h=akkuFaelligHtml('EMA',anl,checked);
   if(!anl)return '<div class="check-item"><span style="color:var(--muted);">Keine EMA-Anlagendaten hinterlegt.</span></div>';
-  if((anl.bus||[]).length){
-    h+='<div class="chk-section-title">Bus-Spannungen</div>';
-    anl.bus.forEach(function(b){
-      var k=emaBusKey(b);
-      h+=cb('ema_bus_'+k,emaBusLabel(b)+' – beschaltet')
-        +'<div class="chk-messfeld-group"><div class="chk-mf-grid">'+mf('bus_'+k,emaBusLabel(b)+' Spannung','V')+'</div></div>';
-    });
-  }
-  h+='<div class="chk-section-title">Akkuspannung</div><div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte'+akkuBtnHtml('ema',checked,isDone)+'</div><div class="chk-mf-grid">';
-  for(var i=1;i<=emaAkkuAnzahl(anl);i++){
-    h+=mf('akku'+i+'_erh','Akku '+i+' Erhaltungsladung','V')+mf('akku'+i+'_30min','Akku '+i+' nach 30 min Entladung','V');
-  }
-  h+=mf('strom_ruhe','Entladestrom bei Netzausfall','A')+mf('strom_alarm','Entladestrom Netzausfall + Alarm','A')
-    +mf('plus_erde','+Ub gegen Erde','V')+mf('minus_erde','−Ub gegen Erde','V')+'</div></div>';
-  h+=cb('ema_erdschluss','Erdschlussprüfung i.O.');
-  h+='<div class="chk-section-title">Meldegruppen</div>'+cb('ema_mg_alle','Alle Meldegruppen ausgelöst – i.O.'+((anl.meldegruppen||[]).length?' ('+anl.meldegruppen.length+')':''));
-  h+='<div class="chk-section-title">Geräteprüfung</div>';
-  EMA_GERAETE.forEach(function(g){h+=cb('ema_ger_'+g[0],g[1]+' – in Ordnung');});
+  var h=akkuFaelligHtml('EMA',anl,checked),zs=emaZ(anl);
+  zs.forEach(function(z,zi){
+    var P=zi?'z'+zi+'_':'',sc=zi?'ema'+zi:'ema';
+    if(zs.length>1)h+='<div class="chk-section-title" style="font-size:1rem;border-top:2px solid var(--border,#ccc);padding-top:8px;margin-top:12px;">Zentrale '+(zi+1)+(z.bez?' – '+escHtml(z.bez):'')+(emaAnlName(z)?'<br><small style="font-weight:400;">'+escHtml(emaAnlName(z))+'</small>':'')+'</div>';
+    if((z.bus||[]).length){
+      h+='<div class="chk-section-title">Bus-Spannungen</div>';
+      z.bus.forEach(function(b){
+        var k=emaBusKey(b);
+        h+=cb(P+'ema_bus_'+k,emaBusLabel(b)+' – beschaltet')
+          +'<div class="chk-messfeld-group"><div class="chk-mf-grid">'+mf(P+'bus_'+k,emaBusLabel(b)+' Spannung','V')+'</div></div>';
+      });
+    }
+    h+='<div class="chk-section-title">Akkuspannung</div><div class="chk-messfeld-group"><div class="chk-mf-title">Messwerte'+akkuBtnHtml(sc,checked,isDone)+'</div><div class="chk-mf-grid">';
+    for(var i=1;i<=emaAkkuAnzahl(z);i++){
+      h+=mf(P+'akku'+i+'_erh','Akku '+i+' Erhaltungsladung','V')+mf(P+'akku'+i+'_30min','Akku '+i+' nach 30 min Entladung','V');
+    }
+    h+=mf(P+'strom_ruhe','Entladestrom bei Netzausfall','A')+mf(P+'strom_alarm','Entladestrom Netzausfall + Alarm','A')
+      +mf(P+'plus_erde','+Ub gegen Erde','V')+mf(P+'minus_erde','−Ub gegen Erde','V')+'</div></div>';
+    h+=cb(P+'ema_erdschluss','Erdschlussprüfung i.O.');
+    h+='<div class="chk-section-title">Meldegruppen</div>'+cb(P+'ema_mg_alle','Alle Meldegruppen ausgelöst – i.O.'+((z.meldegruppen||[]).length?' ('+z.meldegruppen.length+')':''));
+    h+='<div class="chk-section-title">Geräteprüfung</div>';
+    EMA_GERAETE.forEach(function(g){h+=cb(P+'ema_ger_'+g[0],g[1]+' – in Ordnung');});
+  });
   h+='<div class="chk-section-title">Abschluss</div>'
     +'<textarea class="chk-textfeld" id="btf_bemerkungen" placeholder="Bemerkungen…"'+dis+'>'+escHtml(tf.bemerkungen||'')+'</textarea>'
     +'<textarea class="chk-textfeld" id="btf_material" placeholder="Verwendetes Material…"'+dis+'>'+escHtml(tf.material||'')+'</textarea>';
@@ -3647,44 +3693,44 @@ function generateEmaProtokoll(slug,year,qi){
   var t=new Date();
   var dateStr=(t.getDate()<10?'0':'')+t.getDate()+'.'+(t.getMonth()<9?'0':'')+(t.getMonth()+1)+'.'+t.getFullYear();
   var monteur=st.kollege||myName||'–';
-  var mgs=anl.meldegruppen||[];
+  var zs=emaZ(anl);
 
   function head(n,gesamt){
     return '<div class="bk"><div class="bk-left"><div class="bk-firma">Elektro – Krieg</div><div class="bk-name">Nadine Krieg</div>'
       +'<div class="bk-adr">98617 Meiningen, Landwehrstraße 2 &nbsp;|&nbsp; Tel. 03693/503633 &nbsp;|&nbsp; Fax 03693/43264</div></div>'
       +'<div class="bk-right"><div class="bk-title">Wartungsprotokoll / EMA</div><div class="bk-datum">'+esc(dateStr)+(gesamt>1?' &nbsp; Blatt '+n+' / '+gesamt:'')+'</div></div></div>';
   }
-  function obj(){
-    var nm=emaAnlName(anl);
+  function obj(z,zi){
+    var nm=emaAnlName(z),zl=zs.length>1?'Zentrale '+(zi+1)+(z.bez?' – '+esc(z.bez):'')+': ':'';
     return '<div class="obj">'
       +'<div class="obj-row"><div class="obj-lbl">Objekt</div><div class="obj-val">'+esc(kunde.objekt||kunde.ort||'')+(kunde.zusatz?' – '+esc(kunde.zusatz):'')+'</div></div>'
       +(kunde.anschrift?'<div class="obj-row"><div class="obj-lbl">Anschrift</div><div class="obj-val">'+esc(kunde.anschrift)+'</div></div>':'')
       +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">Quartal / Jahr</div><div class="obj-val">'+qNames[qi]+' ('+qMonths[qi]+') / '+esc(String(year))+'</div></div>'
       +'<div class="obj-cell"><div class="obj-lbl">Datum</div><div class="obj-val">'+esc(dateStr)+'</div></div></div>'
-      +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">EMZ / Anlage</div><div class="obj-val">'+esc(nm||'–')+(anl.version?' &nbsp;Version '+esc(anl.version):'')+'</div></div>'
+      +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">EMZ / Anlage</div><div class="obj-val">'+zl+esc(nm||'–')+(z.version?' &nbsp;Version '+esc(z.version):'')+'</div></div>'
       +'<div class="obj-cell"><div class="obj-lbl">Monteur</div><div class="obj-val">'+esc(monteur)+'</div></div></div></div>';
   }
-  function busTab(){
-    if(!(anl.bus||[]).length)return '';
+  function busTab(z,P){
+    if(!(z.bus||[]).length)return '';
     var h='<h3>Bus-Spannungen</h3><table><thead><tr><th>Bus</th><th class="c" style="width:28mm;">Spannung in V</th><th class="c" style="width:24mm;">Beschaltet</th><th class="c" style="width:16mm;">i.O.</th></tr></thead><tbody>';
-    anl.bus.forEach(function(b,i){
-      var k=emaBusKey(b),bes=!!checked['ema_bus_'+k];
-      h+='<tr'+(i%2?' class="grau"':'')+'><td class="b">'+esc(emaBusLabel(b))+'</td><td class="c b">'+(v('bus_'+k)||'–')+'</td><td class="c">'+(bes?'ja':'nein')+'</td><td class="io">'+(bes?'i.O.':'')+'</td></tr>';
+    z.bus.forEach(function(b,i){
+      var k=emaBusKey(b),bes=!!checked[P+'ema_bus_'+k];
+      h+='<tr'+(i%2?' class="grau"':'')+'><td class="b">'+esc(emaBusLabel(b))+'</td><td class="c b">'+(v(P+'bus_'+k)||'–')+'</td><td class="c">'+(bes?'ja':'nein')+'</td><td class="io">'+(bes?'i.O.':'')+'</td></tr>';
     });
     return h+'</tbody></table>';
   }
-  function mgTab(list,titel,cont){
+  function mgTab(z,P,list,titel,cont){
     if(!list.length)return '';
-    var h='<h3>'+titel+' ('+mgs.length+')'+(cont?' – Fortsetzung':'')+'</h3><table><thead><tr><th style="width:18mm;">Linie<br>Nummer</th><th>Linie / Bezeichnung</th><th class="c" style="width:20mm;">Teilnehmer</th><th class="c" style="width:14mm;">Ausl.<br>i.O.</th></tr></thead><tbody>';
-    var io=checked['ema_mg_alle']?'i.O.':'';
+    var h='<h3>'+titel+' ('+(z.meldegruppen||[]).length+')'+(cont?' – Fortsetzung':'')+'</h3><table><thead><tr><th style="width:18mm;">Linie<br>Nummer</th><th>Linie / Bezeichnung</th><th class="c" style="width:20mm;">Teilnehmer</th><th class="c" style="width:14mm;">Ausl.<br>i.O.</th></tr></thead><tbody>';
+    var io=checked[P+'ema_mg_alle']?'i.O.':'';
     list.forEach(function(g,i){
       h+='<tr'+(i%2?' class="grau"':'')+'><td class="mg-nr c">'+esc(String(g.nr))+'</td><td>'+esc(g.bezeichnung||'')+'</td><td class="c">'+(g.teilnehmer!=null&&g.teilnehmer!==''?esc(String(g.teilnehmer)):'–')+'</td><td class="io">'+io+'</td></tr>';
     });
     return h+'</tbody></table>';
   }
-  function akkuTab(){
-    var n=emaAkkuAnzahl(anl),w=Math.floor(54/n);
-    var tausch=!!checked['akkutausch_ema'];
+  function akkuTab(z,P,sc){
+    var n=emaAkkuAnzahl(z),w=Math.floor(54/n);
+    var tausch=!!checked['akkutausch_'+sc];
     var h='<h3>Akkuspannung</h3><table><thead><tr><th style="width:'+(100-w*n-14)+'%"></th>';
     for(var i=1;i<=n;i++)h+='<th class="akku-th" style="width:'+w+'%">Akku '+i+'</th>';
     h+='<th style="width:14%">Einheit</th></tr></thead><tbody>';
@@ -3694,28 +3740,27 @@ function generateEmaProtokoll(slug,year,qi){
       else for(var i=1;i<=n;i++)r+='<td class="c b">'+fn(i)+'</td>';
       return r+'<td class="c">'+unit+'</td></tr>';
     }
-    h+=row('Bei Erhaltungsladung',function(i){return tausch?'getauscht':(v('akku'+i+'_erh')||'–');},'V',true);
+    h+=row('Bei Erhaltungsladung',function(i){return tausch?'getauscht':(v(P+'akku'+i+'_erh')||'–');},'V',true);
     h+=row('Dauer der Entladung',null,'min',false,'30 min');
-    h+=row('Entladungsspannung nach 30 min',function(i){return tausch?'getauscht':(v('akku'+i+'_30min')||'–');},'V',true);
-    h+=row('Entladestrom bei Netzausfall',null,'A',false,tausch?'getauscht':(v('strom_ruhe')||'–'));
-    h+=row('Entladestrom Netzausfall + Alarm',null,'A',true,tausch?'getauscht':(v('strom_alarm')||'–'));
-    // Überbrückungszeit
-    var cap=0;(anl.akkus||[]).forEach(function(k){var x=parseFloat(String(k.kapazitaet||'').replace(',','.'));if(!isNaN(x))cap+=x;});
-    var I=parseFloat(String(v('strom_ruhe')).replace(',','.'));
+    h+=row('Entladungsspannung nach 30 min',function(i){return tausch?'getauscht':(v(P+'akku'+i+'_30min')||'–');},'V',true);
+    h+=row('Entladestrom bei Netzausfall',null,'A',false,tausch?'getauscht':(v(P+'strom_ruhe')||'–'));
+    h+=row('Entladestrom Netzausfall + Alarm',null,'A',true,tausch?'getauscht':(v(P+'strom_alarm')||'–'));
+    var cap=0;(z.akkus||[]).forEach(function(k){var x=parseFloat(String(k.kapazitaet||'').replace(',','.'));if(!isNaN(x))cap+=x;});
+    var I=parseFloat(String(v(P+'strom_ruhe')).replace(',','.'));
     var ueb=tausch?'getauscht':(cap>0&&I>0)?(cap/I).toFixed(1)+' h':'–';
     h+=row('Akkukapazität gesamt',null,'Ah',false,cap>0?String(cap):'–');
     h+=row('Überbrückungszeit bei Netzausfall',null,'h',true,ueb);
     h+='</tbody></table>';
-    h+='<table style="margin-top:3pt;"><tbody><tr><td class="akku-lbl" style="width:38%;background:#f0f0f0;font-weight:700;">Erdschlussmessung +Ub gegen Erde</td><td class="c b" style="width:20%">'+(v('plus_erde')||'–')+' V</td>'
-      +'<td class="akku-lbl" style="width:28%;background:#f0f0f0;font-weight:700;">−Ub gegen Erde</td><td class="c b" style="width:14%">'+(v('minus_erde')||'–')+' V</td></tr>'
-      +'<tr><td class="akku-lbl" style="background:#f0f0f0;font-weight:700;">Erdschlussprüfung</td><td colspan="3" class="c">'+(checked['ema_erdschluss']?'i.O.':'–')+'</td></tr></tbody></table>';
+    h+='<table style="margin-top:3pt;"><tbody><tr><td class="akku-lbl" style="width:38%;background:#f0f0f0;font-weight:700;">Erdschlussmessung +Ub gegen Erde</td><td class="c b" style="width:20%">'+(v(P+'plus_erde')||'–')+' V</td>'
+      +'<td class="akku-lbl" style="width:28%;background:#f0f0f0;font-weight:700;">−Ub gegen Erde</td><td class="c b" style="width:14%">'+(v(P+'minus_erde')||'–')+' V</td></tr>'
+      +'<tr><td class="akku-lbl" style="background:#f0f0f0;font-weight:700;">Erdschlussprüfung</td><td colspan="3" class="c">'+(checked[P+'ema_erdschluss']?'i.O.':'–')+'</td></tr></tbody></table>';
     return h;
   }
-  function geraeteTab(list,first,last){
+  function geraeteTab(z,P,sc,list,first,last){
     var h='<h3>'+(first?'Geräteprüfung':'Geräteprüfung (Fortsetzung)')+'</h3><table class="pruef-table"><thead><tr><th>Prüfpunkt</th><th class="c" style="width:20mm;">In Ordnung</th><th style="width:50mm;">Festgestellte Mängel</th></tr></thead><tbody>';
-    list.forEach(function(g){h+='<tr><td class="lbl">'+esc(g[1])+'</td>'+(checked['ema_ger_'+g[0]]?'<td class="io-cell">i.O.</td>':'<td class="io-cell" style="color:#c00;">nicht i.O.</td>')+'<td class="maengel-cell"></td></tr>';});
+    list.forEach(function(g){h+='<tr><td class="lbl">'+esc(g[1])+'</td>'+(checked[P+'ema_ger_'+g[0]]?'<td class="io-cell">i.O.</td>':'<td class="io-cell" style="color:#c00;">nicht i.O.</td>')+'<td class="maengel-cell"></td></tr>';});
     if(last){
-      var ein=(anl.akkus||[]).map(function(k){return fmtMonth(k.einbau);}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+(checked['akkutausch_ema']?' (getauscht)':'');
+      var ein=(z.akkus||[]).map(function(k){return fmtMonth(k.einbau);}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+(checked['akkutausch_'+sc]?' (getauscht)':'');
       h+='<tr><td class="lbl">Akku-Einbaudatum</td><td class="c" colspan="2">'+(esc(ein)||'&nbsp;')+'</td></tr>';
     }
     return h+'</tbody></table>';
@@ -3727,12 +3772,16 @@ function generateEmaProtokoll(slug,year,qi){
     +'<div class="notiz-lbl">Mängel:</div><div class="notiz">'+esc(maengelTxt)+'</div>'
     +(akkuFaelligPlain('EMA',anl,checked,year,qi)?'<div class="notiz-lbl" style="color:#c00;">Akku-Tausch fällig:</div><div class="notiz" style="color:#c00;font-weight:700;">'+esc(akkuFaelligPlain('EMA',anl,checked,year,qi))+'</div>':'')
     +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+esc(tf.material||'')+'</div>'+sign();
-  var blocks=[busTab()];
-  for(var i=0;i<mgs.length;i+=12)blocks.push(mgTab(mgs.slice(i,i+12),'Prüfung der Meldegruppen',i>0));
-  blocks.push(akkuTab());
-  for(var j=0;j<EMA_GERAETE.length;j+=8)blocks.push(geraeteTab(EMA_GERAETE.slice(j,j+8),j===0,j+8>=EMA_GERAETE.length));
-  blocks.push(abschluss);
-  protokollSeiten('EMA-Wartungsprotokoll – '+esc(kunde.objekt||slug),head,obj(),blocks);
+  var groups=zs.map(function(z,zi){
+    var P=zi?'z'+zi+'_':'',sc=zi?'ema'+zi:'ema',mgs=z.meldegruppen||[];
+    var blocks=[busTab(z,P)];
+    for(var i=0;i<mgs.length;i+=12)blocks.push(mgTab(z,P,mgs.slice(i,i+12),'Prüfung der Meldegruppen',i>0));
+    blocks.push(akkuTab(z,P,sc));
+    for(var j=0;j<EMA_GERAETE.length;j+=8)blocks.push(geraeteTab(z,P,sc,EMA_GERAETE.slice(j,j+8),j===0,j+8>=EMA_GERAETE.length));
+    if(zi===zs.length-1)blocks.push(abschluss);
+    return {obj:obj(z,zi),blocks:blocks};
+  });
+  protokollSeitenMulti('EMA-Wartungsprotokoll – '+esc(kunde.objekt||slug),head,groups);
 }
 
 // ══ ELA (Elektroakustische Anlagen) ═══════════════════════════
@@ -5856,6 +5905,169 @@ function generateFsProtokoll(slug,year,qi){
   protokollSeiten('Türfeststellanlagen – '+sibEsc(kunde.objekt||slug),head,obj,blocks);
 }
 
+// ══ FUNKRAUCHMELDER ══════════════════════════════════════════
+var FRM_ANL_LS='wart_frm_anl_v1';
+var FRM_ANLAGEN_CACHE={};
+try{FRM_ANLAGEN_CACHE=JSON.parse(localStorage.getItem(FRM_ANL_LS)||'{}');}catch(e){}
+function getFrmAnlagen(slug){return FRM_ANLAGEN_CACHE[slug]||null;}
+function saveFrmCache(){try{localStorage.setItem(FRM_ANL_LS,JSON.stringify(FRM_ANLAGEN_CACHE));}catch(e){}}
+function loadFrmAnlagen(slug){
+  if(!ghIsConfigured())return Promise.resolve(null);
+  return ghGetFile('wartung/anlagen-funkrauchmelder/'+slug+'.json').then(function(res){
+    if(!res)return null;FRM_ANLAGEN_CACHE[slug]=res.payload;saveFrmCache();return res.payload;
+  }).catch(function(){return null;});
+}
+function frmPush(slug,msg){
+  var a=FRM_ANLAGEN_CACHE[slug];if(!a||!ghIsConfigured())return;
+  var path='wartung/anlagen-funkrauchmelder/'+slug+'.json';
+  ghGetFile(path).then(function(res){return ghPutFile(path,a,msg,res&&res.sha?res.sha:null);}).catch(function(){});
+}
+var FRM_PUNKTE=[['ausl','Alarmauslösung','Alarm-auslösung'],['funk','Alarmweitermeldung (Funkvernetzung)','Alarm-weitermeld.'],['batt','Batterie / Akku','Batterie / Akku'],['sicht','Sichtprüfung / Verschmutzung','Sicht-prüfung']];
+function frmMelderLabel(x,i){return [x.bereich,x.ort].filter(Boolean).join(' – ')||('Melder '+(i+1));}
+function frmAnlInfo(a){return [a.hersteller,a.typ,a.einbau?'Einbau '+fmtMonth(a.einbau):''].filter(Boolean).join(' · ');}
+function openFrmDetail(slug){
+  _anlMode='Funkrauchmelder';_currentAnlSlug=slug;
+  var kunde=KUNDEN.find(function(x){return x.id===slug;});if(!kunde)return;
+  document.getElementById('anlagenDetailTitle').textContent='Funkrauchmelder · '+kunde.ort+' – '+kunde.objekt+(kunde.zusatz?' ('+kunde.zusatz+')':'');
+  function show(a){
+    var h='<div style="color:var(--muted);text-align:center;padding:2rem;">Noch keine Funkrauchmelder hinterlegt.<br>Mit „Bearbeiten“ anlegen.</div>';
+    if(a&&(a.anlagen||[]).length){
+      h=a.anlagen.map(function(an){
+        return '<div class="anl-section"><div class="anl-section-title">'+escHtml(an.bez||'Funkrauchmelder')+' ('+(an.melder||[]).length+' Melder)</div>'
+          +(frmAnlInfo(an)?'<div style="font-size:.85rem;color:var(--muted);margin-bottom:4px;">'+escHtml(frmAnlInfo(an))+'</div>':'')
+          +'<table class="anl-table"><thead><tr><th>#</th><th>Bereich</th><th>Ort</th></tr></thead><tbody>'
+          +(an.melder||[]).map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+escHtml(x.bereich||'–')+'</td><td>'+escHtml(x.ort||'–')+'</td></tr>';}).join('')+'</tbody></table></div>';
+      }).join('');
+    }
+    document.getElementById('anlagenDetailBody').innerHTML=h;
+  }
+  var anl=getFrmAnlagen(slug);show(anl);
+  document.getElementById('anlagenProtokollBtn').onclick=function(){openLetztesProtokoll(slug,'Funkrauchmelder');};
+  document.getElementById('anlagenDetailModal').hidden=false;document.body.style.overflow='hidden';
+  if(!anl)loadFrmAnlagen(slug).then(function(a){if(a&&_anlMode==='Funkrauchmelder'&&_currentAnlSlug===slug)show(a);});
+}
+var _frmEd=null;
+function frmEdRender(){
+  var body=document.getElementById('anlEditBody'),sc=body.scrollTop;
+  var h='<div class="anl-edit-form"><div class="anl-edit-section"><div class="anl-edit-section-title">Zuordnung</div><div class="anl-edit-row"><label>Kunde</label><select id="frmKunde">';
+  KUNDEN.forEach(function(k){h+='<option value="'+escHtml(k.id)+'"'+(k.id===_frmEd.slug?' selected':'')+'>'+escHtml(k.ort+' – '+k.objekt+(k.zusatz?' ('+k.zusatz+')':''))+'</option>';});
+  h+='</select></div></div>';
+  _frmEd.anlagen.forEach(function(an,ai){
+    h+='<div class="anl-edit-section" style="border:1px solid var(--border,#ccc);border-radius:8px;padding:8px;"><div class="anl-edit-section-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Gruppe / Gebäude '+(ai+1)+'</span>'+(_frmEd.anlagen.length>1?'<button type="button" class="anl-remove-btn" data-adel="'+ai+'">✕</button>':'')+'</div>'
+      +'<div class="anl-edit-row"><label>Bezeichnung</label><input type="text" data-af="bez" data-ai="'+ai+'" placeholder="z.B. Servicewohnen, Tagespflege" value="'+escHtml(an.bez||'')+'"></div>'
+      +'<div class="anl-edit-row"><label>Hersteller</label><input type="text" data-af="hersteller" data-ai="'+ai+'" placeholder="z.B. Ei Electronics, Hekatron" value="'+escHtml(an.hersteller||'')+'"></div>'
+      +'<div class="anl-edit-row"><label>Typ</label><input type="text" data-af="typ" data-ai="'+ai+'" placeholder="z.B. EI 650" value="'+escHtml(an.typ||'')+'"></div>'
+      +'<div class="anl-edit-row"><label>Einbau</label><input type="month" data-af="einbau" data-ai="'+ai+'" value="'+escHtml(an.einbau||'')+'"></div>'
+      +'<div class="anl-edit-section-title" style="margin-top:8px;">Melder ('+(an.melder||[]).length+')</div>';
+    (an.melder||[]).forEach(function(x,mi){
+      h+='<div class="anl-edit-list-item"><input type="text" data-mf="bereich" data-ai="'+ai+'" data-mi="'+mi+'" placeholder="Bereich (z.B. EG, Wohneinheit 1)" value="'+escHtml(x.bereich||'')+'" style="max-width:40%;">'
+        +'<input type="text" data-mf="ort" data-ai="'+ai+'" data-mi="'+mi+'" placeholder="Ort (z.B. Flur)" value="'+escHtml(x.ort||'')+'">'
+        +'<button type="button" class="sib-mini" data-mdup="'+ai+'_'+mi+'" title="Duplizieren">⧉</button><button type="button" class="anl-remove-btn" data-mdel="'+ai+'_'+mi+'">✕</button></div>';
+    });
+    h+='<button type="button" class="anl-add-btn" data-madd="'+ai+'">+ Melder hinzufügen</button></div>';
+  });
+  h+='<button type="button" class="anl-add-btn" id="frmAddAnl">+ weitere Gruppe / Gebäude</button></div>';
+  body.innerHTML=h;body.scrollTop=sc;
+  body.oninput=body.onchange=function(e){var t=e.target;
+    if(t.id==='frmKunde'){_frmEd.slug=t.value;return;}
+    if(t.dataset.af)_frmEd.anlagen[+t.dataset.ai][t.dataset.af]=t.value;
+    else if(t.dataset.mf)_frmEd.anlagen[+t.dataset.ai].melder[+t.dataset.mi][t.dataset.mf]=t.value;};
+  body.onclick=function(e){var t=e.target,x;
+    if(t.id==='frmAddAnl'){_frmEd.anlagen.push({bez:'',hersteller:'',typ:'',einbau:'',melder:[{bereich:'',ort:''}]});frmEdRender();}
+    else if(t.dataset.adel!==undefined){_frmEd.anlagen.splice(+t.dataset.adel,1);frmEdRender();}
+    else if(t.dataset.madd!==undefined){var ml=_frmEd.anlagen[+t.dataset.madd].melder,pv=ml[ml.length-1]||{};ml.push({bereich:pv.bereich||'',ort:''});frmEdRender();}
+    else if(t.dataset.mdel!==undefined){x=t.dataset.mdel.split('_');_frmEd.anlagen[+x[0]].melder.splice(+x[1],1);frmEdRender();}
+    else if(t.dataset.mdup!==undefined){x=t.dataset.mdup.split('_');var l2=_frmEd.anlagen[+x[0]].melder,c=JSON.parse(JSON.stringify(l2[+x[1]]));c.ort='';l2.splice(+x[1]+1,0,c);frmEdRender();}};
+}
+function openFrmEditModal(slug){
+  _anlEditMode='Funkrauchmelder';_currentAnlSlug=slug||'';
+  var a=slug?getFrmAnlagen(slug):null;
+  _frmEd=a?JSON.parse(JSON.stringify(a)):{slug:slug||'',anlagen:[{bez:'',hersteller:'',typ:'',einbau:'',melder:[{bereich:'',ort:''}]}]};
+  if(!_frmEd.anlagen||!_frmEd.anlagen.length)_frmEd.anlagen=[{bez:'',hersteller:'',typ:'',einbau:'',melder:[]}];
+  _frmEd.slug=slug||(KUNDEN[0]&&KUNDEN[0].id)||'';
+  document.getElementById('anlEditTitle').textContent='Funkrauchmelder '+(a?'bearbeiten':'anlegen');
+  document.getElementById('anlEditModal').hidden=false;document.body.style.overflow='hidden';
+  frmEdRender();
+}
+function saveFrmEdit(){
+  var slug=_frmEd.slug;if(!slug){showToast('Kein Kunde ausgewählt.');return;}
+  var orig=_currentAnlSlug,a=JSON.parse(JSON.stringify(_frmEd));a.slug=slug;
+  a.anlagen.forEach(function(an){an.melder=(an.melder||[]).filter(function(x){return (x.bereich||'').trim()||(x.ort||'').trim();});});
+  FRM_ANLAGEN_CACHE[slug]=a;if(orig&&orig!==slug)delete FRM_ANLAGEN_CACHE[orig];
+  saveFrmCache();frmPush(slug,'Funkrauchmelder '+slug);
+  document.getElementById('anlEditModal').hidden=true;document.body.style.overflow='';
+  _anlEditMode='BMA';showToast('✓ Gespeichert.');openFrmDetail(slug);renderAnlagenTab();
+}
+function openFrmChecklist(slug,gw,srcQ){
+  var kunde=KUNDEN.find(function(k){return k.id===slug;});if(!kunde)return;
+  var q=(srcQ!==undefined&&!isNaN(srcQ))?srcQ:state.quarter;
+  state.modal={slug:slug,gw:gw,year:state.year,qi:q,bma:true};
+  var anl=getFrmAnlagen(slug),st=getGWStatus(slug,state.year,q,gw),checked=st.checked||{},tf=st.textfelder||{},dis=st.done?' disabled':'';
+  document.getElementById('modalTitle').textContent='Funkrauchmelder · '+kunde.ort+' – '+kunde.objekt+(kunde.zusatz?' ('+kunde.zusatz+')':'');
+  document.getElementById('warnBanner').hidden=true;
+  document.getElementById('doneBanner').hidden=!st.done;
+  document.getElementById('markDoneBtn').hidden=st.done;
+  document.getElementById('markUndoneBtn').hidden=!st.done;
+  document.getElementById('bmaProtokollBtn').hidden=false;
+  document.getElementById('bmaProtokollBtn').onclick=function(){generateFrmProtokoll(slug,state.year,q);};
+  var ad=getAnlagen(slug,gw);
+  document.getElementById('btnHinweise').classList.toggle('has-content',!!(ad.hinweise&&ad.hinweise.trim()));
+  document.getElementById('btnHinweise').onclick=function(){openAnlagenPopup(slug,gw,'hinweise');};
+  document.getElementById('btnInformationen').classList.remove('has-content');
+  document.getElementById('btnInformationen').onclick=function(){openInfoPopup(slug,gw,q>0?state.year:state.year-1,q>0?q-1:3,[]);};
+  var h='',an=(anl&&anl.anlagen)||[];
+  if(!an.length)h='<div class="check-item"><span style="color:var(--muted);">Keine Funkrauchmelder hinterlegt (Anlagendaten).</span></div>';
+  an.forEach(function(a,ai){
+    h+='<div class="sib-kreisbox"><div class="chk-section-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>'+escHtml(a.bez||'Funkrauchmelder')+' ('+(a.melder||[]).length+')'+(frmAnlInfo(a)?'<br><small style="font-weight:400;">'+escHtml(frmAnlInfo(a))+'</small>':'')+'</span>'+(st.done?'':'<button type="button" class="sib-alle">Alle i.O.</button>')+'</div>';
+    (a.melder||[]).forEach(function(x,mi){
+      h+='<div style="font-size:.8rem;font-weight:700;margin:8px 0 2px;">'+escHtml(frmMelderLabel(x,mi))+'</div>';
+      FRM_PUNKTE.forEach(function(p){
+        var pid='a'+ai+'_m'+mi+'_'+p[0],c=!!checked[pid];
+        h+='<div class="check-item'+(c?' checked':'')+'" data-bma-pid="'+pid+'"><input type="checkbox" id="bci_'+pid+'"'+(c?' checked':'')+dis+'><label for="bci_'+pid+'">'+escHtml(p[1])+' – in Ordnung</label></div>';
+      });
+    });
+    h+='<textarea class="chk-textfeld" id="btf_bem_a'+ai+'" placeholder="Bemerkung zu dieser Gruppe…" style="min-height:44px;"'+dis+'>'+escHtml(tf['bem_a'+ai]||'')+'</textarea></div>';
+  });
+  h+='<div class="chk-section-title">Abschluss</div><textarea class="chk-textfeld" id="btf_bemerkungen" placeholder="Bemerkungen (z.B. Mieter nicht angetroffen)…"'+dis+'>'+escHtml(tf.bemerkungen||'')+'</textarea>'
+    +'<textarea class="chk-textfeld" id="btf_material" placeholder="Verwendetes Material…"'+dis+'>'+escHtml(tf.material||'')+'</textarea>';
+  var body=document.getElementById('checkItems');body.innerHTML=h;
+  bindBmaEvents(slug,gw,q,null,anl);
+  body.querySelectorAll('.sib-alle').forEach(function(b){b.onclick=function(){b.closest('.sib-kreisbox').querySelectorAll('input[type=checkbox]:not(:checked)').forEach(function(c){c.click();});};});
+  setupVormerk(slug,gw,q);initMaengelField();
+  document.getElementById('checkModal').hidden=false;document.body.style.overflow='hidden';
+  pullAndMerge(slug).then(function(){refreshBmaFields(getGWStatus(slug,state.year,q,gw));});
+}
+function generateFrmProtokoll(slug,year,qi){
+  var kunde=KUNDEN.find(function(k){return k.id===slug;});if(!kunde)return;
+  var anl=getFrmAnlagen(slug)||{anlagen:[]},st=getGWStatus(slug,year,qi,'Funkrauchmelder'),tf=st.textfelder||{},checked=st.checked||{};
+  var mg=MAENGEL[slug+'|Funkrauchmelder|'+year+'|'+qi],maengelTxt=(mg&&mg.text)||'';
+  var qNames=['Q1','Q2','Q3','Q4'],qMonths=['Januar – März','April – Juni','Juli – September','Oktober – Dezember'];
+  var dateStr=sibToday(),monteur=st.kollege||myName||'–',headF=sibProtHead('Wartungsprotokoll / Funkrauchmelder');
+  function head(n,g){return headF(n,g,sibEsc(dateStr));}
+  var an=anl.anlagen||[],total=an.reduce(function(s,a){return s+(a.melder||[]).length;},0);
+  var obj='<div class="obj"><div class="obj-row"><div class="obj-lbl">Objekt</div><div class="obj-val">'+sibEsc(kunde.objekt||kunde.ort||'')+(kunde.zusatz?' – '+sibEsc(kunde.zusatz):'')+'</div></div>'
+    +(kunde.anschrift?'<div class="obj-row"><div class="obj-lbl">Anschrift</div><div class="obj-val">'+sibEsc(kunde.anschrift)+'</div></div>':'')
+    +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">Quartal / Jahr</div><div class="obj-val">'+qNames[qi]+' ('+qMonths[qi]+') / '+year+'</div></div><div class="obj-cell"><div class="obj-lbl">Datum</div><div class="obj-val">'+sibEsc(dateStr)+'</div></div></div>'
+    +'<div class="obj-row obj-row2"><div class="obj-cell"><div class="obj-lbl">Anlage</div><div class="obj-val">Funkrauchmelder ('+total+' Melder)</div></div><div class="obj-cell"><div class="obj-lbl">Monteur</div><div class="obj-val">'+sibEsc(monteur)+'</div></div></div></div>';
+  var blocks=[],PER=22;
+  an.forEach(function(a,ai){
+    var ml=a.melder||[];
+    for(var i=0;i<Math.max(ml.length,1);i+=PER){
+      var h='<h3>'+sibEsc(a.bez||'Funkrauchmelder')+(i?' (Fortsetzung)':'')+(frmAnlInfo(a)&&!i?' <span style="font-weight:400;font-size:8pt;">– '+sibEsc(frmAnlInfo(a))+'</span>':'')+'</h3><table class="pruef-table"><thead><tr><th style="width:8mm;">#</th><th style="text-align:left;">Bereich / Ort</th>'
+        +FRM_PUNKTE.map(function(p){return '<th class="c" style="width:20mm;">'+sibEsc(p[2].replace(/-/g,'­'))+'</th>';}).join('')+'</tr></thead><tbody>';
+      ml.slice(i,i+PER).forEach(function(x,k){var mi=i+k;
+        h+='<tr><td class="c">'+(mi+1)+'</td><td class="lbl" style="text-align:left;">'+sibEsc(frmMelderLabel(x,mi))+'</td>'
+          +FRM_PUNKTE.map(function(p){return checked['a'+ai+'_m'+mi+'_'+p[0]]?'<td class="c" style="color:#1a7f37;font-weight:700;">✓</td>':'<td class="c" style="color:#c00;font-weight:700;">✗</td>';}).join('')+'</tr>';});
+      blocks.push(h+'</tbody></table><div style="font-size:7pt;color:#555;margin-top:1mm;">✓ in Ordnung &nbsp; ✗ nicht in Ordnung / nicht geprüft</div>');
+    }
+  });
+  var bem=[];an.forEach(function(a,ai){var x=(tf['bem_a'+ai]||'').trim();if(x)bem.push('<b>'+sibEsc(a.bez||('Gruppe '+(ai+1)))+':</b> '+sibEsc(x));});
+  blocks.push('<h3>Prüfabschluss</h3><div class="notiz-lbl">Bemerkungen:</div><div class="notiz">'+bem.concat(tf.bemerkungen?[sibEsc(tf.bemerkungen)]:[]).join('<br>')+'</div><div class="notiz-lbl">Mängel:</div><div class="notiz">'+sibEsc(maengelTxt)+'</div>'
+    +'<div class="notiz-lbl">Verwendetes Material:</div><div class="notiz">'+sibEsc(tf.material||'')+'</div>'
+    +'<div class="sign"><div class="sign-box"><div class="sign-name">'+sibEsc(monteur)+'</div>Prüfer / Monteur</div><div class="sign-box"><div class="sign-name">&nbsp;</div>Unterschrift Auftraggeber / Betreiber</div></div>');
+  protokollSeiten('Funkrauchmelder – '+sibEsc(kunde.objekt||slug),head,obj,blocks);
+}
+
 // ══ SONSTIGES – Elektrische Anlage (Verteilungen, Räume, Blitzschutz) ═══
 var SON_ANL_LS='wart_son_anl_v1';
 var SON_ANLAGEN_CACHE={};
@@ -6382,13 +6594,13 @@ new MutationObserver(function(){var cm=document.getElementById('checkModal');if(
 
 // ── ANLAGENDATEN TAB ─────────────────────────────────────────
 function anlHasData(gw,id){
-  return (gw==='BMA'&&!!BMA_ANLAGEN_CACHE[id])||(gw==='EMA'&&!!EMA_ANLAGEN_CACHE[id])||(gw==='ELA'&&!!ELA_ANLAGEN_CACHE[id])||(gw==='RWA'&&!!RWA_ANLAGEN_CACHE[id])||(gw==='Sibel'&&!!SIBEL_ANLAGEN_CACHE[id])||(gw==='Fluchttür'&&!!FT_ANLAGEN_CACHE[id])||(gw==='Feststell'&&!!FS_ANLAGEN_CACHE[id])||(gw==='SWR'&&!!SWR_ANLAGEN_CACHE[id])||(gw==='Sonstiges'&&(!!SON_ANLAGEN_CACHE[id]||!!SCH_ANLAGEN_CACHE[id]||!!RT_ANLAGEN_CACHE[id]));
+  return (gw==='BMA'&&!!BMA_ANLAGEN_CACHE[id])||(gw==='EMA'&&!!EMA_ANLAGEN_CACHE[id])||(gw==='ELA'&&!!ELA_ANLAGEN_CACHE[id])||(gw==='RWA'&&!!RWA_ANLAGEN_CACHE[id])||(gw==='Sibel'&&!!SIBEL_ANLAGEN_CACHE[id])||(gw==='Fluchttür'&&!!FT_ANLAGEN_CACHE[id])||(gw==='Feststell'&&!!FS_ANLAGEN_CACHE[id])||(gw==='SWR'&&!!SWR_ANLAGEN_CACHE[id])||(gw==='Funkrauchmelder'&&!!FRM_ANLAGEN_CACHE[id])||(gw==='Sonstiges'&&(!!SON_ANLAGEN_CACHE[id]||!!SCH_ANLAGEN_CACHE[id]||!!RT_ANLAGEN_CACHE[id]));
 }
 function fillAnlGwFilter(){
   var sel=document.getElementById('anlagenGwFilter');if(!sel)return;
   var cur=sel.value,seen={};
   KUNDEN.forEach(function(k){Object.keys(k.gewerke||{}).forEach(function(g){seen[g]=1;});});
-  var order=['BMA','EMA','ELA','RWA','Sibel','Fluchttür','Feststell','SWR','Sonstiges'];
+  var order=['BMA','EMA','ELA','RWA','Sibel','Fluchttür','Feststell','SWR','Funkrauchmelder','Sonstiges'];
   var gws=Object.keys(seen).sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
   var html='<option value="">Alle Gewerke</option>'+gws.map(function(g){return '<option value="'+escHtml(g)+'">'+escHtml(g==='Sibel'?'Sibel (Notlicht)':g)+'</option>';}).join('');
   if(sel._last!==html){sel.innerHTML=html;sel._last=html;}
@@ -6423,8 +6635,8 @@ function renderAnlagenTab(){
       var sub=anl?(escHtml(anl.hersteller||'')+' '+escHtml(anl.typ||'')).trim():'';
       // Gewerk-Badges
       var gwBadges=gws.map(function(gw){
-        var hasD=(gw==='BMA'&&hasBmaData)||(gw==='EMA'&&!!EMA_ANLAGEN_CACHE[k.id])||(gw==='ELA'&&!!ELA_ANLAGEN_CACHE[k.id])||(gw==='RWA'&&!!RWA_ANLAGEN_CACHE[k.id])||(gw==='Sibel'&&!!SIBEL_ANLAGEN_CACHE[k.id])||(gw==='Fluchttür'&&!!FT_ANLAGEN_CACHE[k.id])||(gw==='Feststell'&&!!FS_ANLAGEN_CACHE[k.id])||(gw==='SWR'&&!!SWR_ANLAGEN_CACHE[k.id])||(gw==='Sonstiges'&&(!!SON_ANLAGEN_CACHE[k.id]||!!SCH_ANLAGEN_CACHE[k.id]||!!RT_ANLAGEN_CACHE[k.id]));
-        return '<span class="anl-gw-badge'+(hasD?' has-data':'')+(gwF&&gw===gwF?' gw-focus':'')+((gw==='BMA'||gw==='EMA'||gw==='ELA'||gw==='RWA'||gw==='Sibel'||gw==='Fluchttür'||gw==='Feststell'||gw==='SWR'||gw==='Sonstiges')?' clickable':'')+'" data-gw="'+escHtml(gw)+'" data-slug="'+escHtml(k.id)+'">'+escHtml(gw)+(hasD?' ✓':'')+'</span>';
+        var hasD=(gw==='BMA'&&hasBmaData)||(gw==='EMA'&&!!EMA_ANLAGEN_CACHE[k.id])||(gw==='ELA'&&!!ELA_ANLAGEN_CACHE[k.id])||(gw==='RWA'&&!!RWA_ANLAGEN_CACHE[k.id])||(gw==='Sibel'&&!!SIBEL_ANLAGEN_CACHE[k.id])||(gw==='Fluchttür'&&!!FT_ANLAGEN_CACHE[k.id])||(gw==='Feststell'&&!!FS_ANLAGEN_CACHE[k.id])||(gw==='SWR'&&!!SWR_ANLAGEN_CACHE[k.id])||(gw==='Funkrauchmelder'&&!!FRM_ANLAGEN_CACHE[k.id])||(gw==='Sonstiges'&&(!!SON_ANLAGEN_CACHE[k.id]||!!SCH_ANLAGEN_CACHE[k.id]||!!RT_ANLAGEN_CACHE[k.id]));
+        return '<span class="anl-gw-badge'+(hasD?' has-data':'')+(gwF&&gw===gwF?' gw-focus':'')+((gw==='BMA'||gw==='EMA'||gw==='ELA'||gw==='RWA'||gw==='Sibel'||gw==='Fluchttür'||gw==='Feststell'||gw==='SWR'||gw==='Funkrauchmelder'||gw==='Sonstiges')?' clickable':'')+'" data-gw="'+escHtml(gw)+'" data-slug="'+escHtml(k.id)+'">'+escHtml(gw)+(hasD?' ✓':'')+'</span>';
       }).join('');
       html+='<div class="anl-kunde-row">'
         +'<div class="anl-kunde-row-info">'
@@ -6440,7 +6652,7 @@ function renderAnlagenTab(){
   document.getElementById('anlagenKundenList').querySelectorAll('.anl-gw-badge.clickable').forEach(function(badge){
     badge.addEventListener('click',function(e){
       e.stopPropagation();
-      if(badge.dataset.gw==='EMA')openEmaDetail(badge.dataset.slug);else if(badge.dataset.gw==='ELA')openElaDetail(badge.dataset.slug);else if(badge.dataset.gw==='RWA')openRwaDetail(badge.dataset.slug);else if(badge.dataset.gw==='Sibel')openSibelDetail(badge.dataset.slug);else if(badge.dataset.gw==='Fluchttür')openFtDetail(badge.dataset.slug);else if(badge.dataset.gw==='Feststell')openFsDetail(badge.dataset.slug);else if(badge.dataset.gw==='SWR')openSwrDetail(badge.dataset.slug);else if(badge.dataset.gw==='Sonstiges')openSonDetail(badge.dataset.slug);else openAnlagenDetail(badge.dataset.slug);
+      if(badge.dataset.gw==='EMA')openEmaDetail(badge.dataset.slug);else if(badge.dataset.gw==='ELA')openElaDetail(badge.dataset.slug);else if(badge.dataset.gw==='RWA')openRwaDetail(badge.dataset.slug);else if(badge.dataset.gw==='Sibel')openSibelDetail(badge.dataset.slug);else if(badge.dataset.gw==='Fluchttür')openFtDetail(badge.dataset.slug);else if(badge.dataset.gw==='Feststell')openFsDetail(badge.dataset.slug);else if(badge.dataset.gw==='SWR')openSwrDetail(badge.dataset.slug);else if(badge.dataset.gw==='Funkrauchmelder')openFrmDetail(badge.dataset.slug);else if(badge.dataset.gw==='Sonstiges')openSonDetail(badge.dataset.slug);else openAnlagenDetail(badge.dataset.slug);
     });
   });
   // Klick auf gesamte Zeile → BMA öffnen wenn vorhanden
@@ -6450,7 +6662,7 @@ function renderAnlagenTab(){
       if(gwF){var fb=row.querySelector('.anl-gw-badge.clickable[data-gw="'+gwF+'"]');if(fb){fb.click();return;}}
       var bmaSlug=row.querySelector('.anl-gw-badge[data-gw="BMA"]');
       if(bmaSlug)openAnlagenDetail(bmaSlug.dataset.slug);
-      else{var em=row.querySelector('.anl-gw-badge[data-gw="EMA"]');if(em)openEmaDetail(em.dataset.slug);else{var el=row.querySelector('.anl-gw-badge[data-gw="ELA"]');if(el)openElaDetail(el.dataset.slug);else{var rw=row.querySelector('.anl-gw-badge[data-gw="RWA"]');if(rw)openRwaDetail(rw.dataset.slug);else{var sb=row.querySelector('.anl-gw-badge[data-gw="Sibel"]');if(sb)openSibelDetail(sb.dataset.slug);else{var ft=row.querySelector('.anl-gw-badge[data-gw="Fluchttür"]');if(ft)openFtDetail(ft.dataset.slug);else{var fs=row.querySelector('.anl-gw-badge[data-gw="Feststell"]');if(fs)openFsDetail(fs.dataset.slug);else{var sw=row.querySelector('.anl-gw-badge[data-gw="SWR"]');if(sw)openSwrDetail(sw.dataset.slug);else{var so=row.querySelector('.anl-gw-badge[data-gw="Sonstiges"]');if(so)openSonDetail(so.dataset.slug);}}}}}}}}
+      else{var fc=row.querySelector('.anl-gw-badge.clickable');if(fc)fc.click();}
     });
   });
 }
@@ -6494,6 +6706,7 @@ document.getElementById('anlagenEditBtn').addEventListener('click',function(){
   if(_anlMode==='Fluchttür'){openFtEditModal(slug);return;}
   if(_anlMode==='Feststell'){openFsEditModal(slug);return;}
   if(_anlMode==='SWR'){openSwrEditModal(slug);return;}
+  if(_anlMode==='Funkrauchmelder'){openFrmEditModal(slug);return;}
   if(_anlMode==='Sonstiges'){if(getSchAnlagen(slug))openSchEditModal(slug);else if(getRtAnlagen(slug))openRtEditModal(slug);else openSonEditModal(slug);return;}
   var anl=getBmaAnlagen(slug);
   openAnlEditModal(slug,anl||null);
@@ -6517,7 +6730,7 @@ document.getElementById('anlEditClose').addEventListener('click',function(){guar
 document.getElementById('anlEditCancelBtn').addEventListener('click',function(){guardedClose('anlEditModal');});
 // Anlagendaten bearbeiten: kein Schließen durch Klick daneben (Eingaben gehen sonst verloren)
 var _anlEditMode='BMA';
-document.getElementById('anlEditSaveBtn').addEventListener('click',function(){if(_anlEditMode==='EMA')saveEmaEdit();else if(_anlEditMode==='ELA')saveElaEdit();else if(_anlEditMode==='RWA')saveRwaEdit();else if(_anlEditMode==='Sibel')saveSibelEdit();else if(_anlEditMode==='Fluchttür')saveFtEdit();else if(_anlEditMode==='Feststell')saveFsEdit();else if(_anlEditMode==='SWR')saveSwrEdit();else if(_anlEditMode==='Sonstiges')saveSonEdit();else if(_anlEditMode==='SonSch')saveSchEdit();else if(_anlEditMode==='SonRt')saveRtEdit();else saveAnlEdit();});
+document.getElementById('anlEditSaveBtn').addEventListener('click',function(){if(_anlEditMode==='EMA')saveEmaEdit();else if(_anlEditMode==='ELA')saveElaEdit();else if(_anlEditMode==='RWA')saveRwaEdit();else if(_anlEditMode==='Sibel')saveSibelEdit();else if(_anlEditMode==='Fluchttür')saveFtEdit();else if(_anlEditMode==='Feststell')saveFsEdit();else if(_anlEditMode==='SWR')saveSwrEdit();else if(_anlEditMode==='Funkrauchmelder')saveFrmEdit();else if(_anlEditMode==='Sonstiges')saveSonEdit();else if(_anlEditMode==='SonSch')saveSchEdit();else if(_anlEditMode==='SonRt')saveRtEdit();else saveAnlEdit();});
 document.getElementById('newAnlageBtn').addEventListener('click',function(){
   // Wenn kein Kunde mit BMA → zuerst Hinweis, sonst Auswahl
   var bmaKunden=KUNDEN.filter(function(k){return k.hasBmaQ;});
@@ -6565,7 +6778,7 @@ function buildAnlEditForm(slug,anl,isNew){
 
   // Stammdaten
   var HERSTELLER_TYPEN={
-    'Esser':['ES Line','8000-C','8000-M','IQ8 Control C','IQ8 Control M','Flex ES'],
+    'Esser':['ES Line','8000-C','8000-M','8007','IQ8 Control C','IQ8 Control M','Flex ES'],
     'Telenot':['Hifire 4100XS','Hifire 4400']
   };
   var curHersteller=a.hersteller||'Esser';
@@ -7004,7 +7217,7 @@ function addNtAkkuRow(ntIdx){
 }
 function removeListItem(el){el.parentElement.removeChild(el);}
 
-var _HERSTELLER_TYPEN={'Esser':['ES Line','8000-C','8000-M','IQ8 Control C','IQ8 Control M','Flex ES'],'Telenot':['Hifire 4100XS','Hifire 4400']};
+var _HERSTELLER_TYPEN={'Esser':['ES Line','8000-C','8000-M','8007','IQ8 Control C','IQ8 Control M','Flex ES'],'Telenot':['Hifire 4100XS','Hifire 4400']};
 function anlUpdateTypDropdown(){
   var hEl=document.getElementById('anlHersteller');
   var tEl=document.getElementById('anlTyp');
@@ -8169,7 +8382,7 @@ function openLetztesProtokoll(slug,gw){
     }
   }
   if(latestYear===null){toast('Kein abgeschlossenes Protokoll gefunden.','');return;}
-  if(gw==='EMA')generateEmaProtokoll(slug,latestYear,latestQi);else if(gw==='ELA')generateElaProtokoll(slug,latestYear,latestQi);else if(gw==='RWA')generateRwaProtokoll(slug,latestYear,latestQi);else if(gw==='Sibel')generateSibelProtokoll(slug,latestYear,latestQi);else if(gw==='Fluchttür')generateFtProtokoll(slug,latestYear,latestQi);else if(gw==='Feststell')generateFsProtokoll(slug,latestYear,latestQi);else if(gw==='SWR')generateSwrProtokoll(slug,latestYear,latestQi);else if(gw==='Sonstiges'){if(getSchAnlagen(slug))generateSchProtokoll(slug,latestYear,latestQi);else if(getRtAnlagen(slug))generateRtProtokoll(slug,latestYear,latestQi);else generateSonProtokoll(slug,latestYear,latestQi);}else generateProtokoll(slug,latestYear,latestQi);
+  if(gw==='EMA')generateEmaProtokoll(slug,latestYear,latestQi);else if(gw==='ELA')generateElaProtokoll(slug,latestYear,latestQi);else if(gw==='RWA')generateRwaProtokoll(slug,latestYear,latestQi);else if(gw==='Sibel')generateSibelProtokoll(slug,latestYear,latestQi);else if(gw==='Fluchttür')generateFtProtokoll(slug,latestYear,latestQi);else if(gw==='Feststell')generateFsProtokoll(slug,latestYear,latestQi);else if(gw==='SWR')generateSwrProtokoll(slug,latestYear,latestQi);else if(gw==='Funkrauchmelder')generateFrmProtokoll(slug,latestYear,latestQi);else if(gw==='Sonstiges'){if(getSchAnlagen(slug))generateSchProtokoll(slug,latestYear,latestQi);else if(getRtAnlagen(slug))generateRtProtokoll(slug,latestYear,latestQi);else generateSonProtokoll(slug,latestYear,latestQi);}else generateProtokoll(slug,latestYear,latestQi);
 }
 
 // Helper: shared Vormerken setup (extracted for reuse by openBmaChecklist)
